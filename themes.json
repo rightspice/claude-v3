@@ -1,0 +1,47 @@
+{
+  "weights": {"1M": 0.3, "3M": 0.4, "6M": 0.3},
+  "modes": {
+    "BULL": {"1M": 30, "3M": 60, "6M": 100},
+    "NEUTRAL": {"1M": 20, "3M": 40, "6M": 70},
+    "BEAR": {"1M": 10, "3M": 20, "6M": 40}
+  },
+  "min_pass": 2,
+  "top_themes": 5,
+  "top_sectors": 5,
+  "top_stocks": 10,
+  "benchmarks": ["SPY", "QQQ", "IWM"],
+  "themes": {
+    "AI Optical / Infra / Timing": ["SITM", "ALAB", "LITE", "AXTI", "COHR", "CRDO", "APH", "TSEM", "MTSI", "MRVL", "VIAV", "AAOI"],
+    "AI Cloud / Neocloud": ["NBIS", "CRWV"],
+    "AI / Defense hardware": ["TTMI", "MTRN", "AEIS"],
+    "AI Power Infra": ["EROC", "FPS"],
+    "AI Servers": ["DELL", "HPE", "INTC", "PENG", "SMCI"],
+    "AI Software": ["PLTR", "DDOG", "MSFT", "ZETA", "FROG"],
+    "Cybersecurity": ["FTNT", "PANW", "CRWD", "RBRK", "ZS", "S", "OKTA", "TENB"],
+    "Semi Equipment": ["ASML", "AEIS"],
+    "Space / Defense": ["KRMN", "RDW", "RKLB", "ARXS", "ONDS"],
+    "Data Center Infra": ["FIX"],
+    "Digital Health": ["HNGE"],
+    "Fintech": ["SOFI"],
+    "Rare Earths / Critical Minerals": ["MP", "CRML", "USAR", "UAMY"],
+    "Quantum (spekulativ)": ["IONQ", "INFQ", "QUBT", "RGTI", "ARQQ"],
+    "AI Storage / Memory": ["STX", "WDC", "SNDK", "MU"],
+    "Tankers / Shipping": ["CMBT", "INSW", "STNG", "EDRY"],
+    "Energy / Refining": ["NESR", "PBF"],
+    "Copper / Zinc": ["SCCO", "NEXA"],
+    "Silver / Precious": ["HL", "CDE"]
+  },
+  "sectors": {
+    "XLV": "Health Care", "XLP": "Consumer Staples", "XLC": "Communication Services",
+    "XLY": "Consumer Discretionary", "XLF": "Financials", "XLE": "Energy",
+    "XLU": "Utilities", "XLRE": "Real Estate", "XLB": "Materials",
+    "XLI": "Industrials", "XLK": "Technology"
+  },
+  "radar": {
+    "CIBR": "Cybersecurity", "XBI": "Biotech", "IGV": "Software", "SOXX": "Semiconductors",
+    "ITA": "Defense & Aerospace", "URA": "Uranium", "ICLN": "Clean Energy", "AIQ": "AI Applications",
+    "QTUM": "Quantum", "UFO": "Space", "BOTZ": "Robotics", "LIT": "Lithium & Batteries",
+    "COPX": "Copper Miners", "GDX": "Gold Miners", "SIL": "Silver Miners", "XOP": "Oil & Gas E&P",
+    "PAVE": "Infrastructure", "IBIT": "Bitcoin", "KWEB": "China Internet", "XME": "Metals & Mining"
+  }
+}
