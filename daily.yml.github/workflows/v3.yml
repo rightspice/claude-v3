@@ -1,15 +1,15 @@
-name: Daglig temaranking
+name: Temaranking v3
 
 on:
   schedule:
-    - cron: "30 22 * * 1-5"   # 22:30 UTC = 23:30 svensk vintertid, efter USA-borsens stangning
-  workflow_dispatch:           # gor att du kan starta manuellt med knappen "Run workflow"
+    - cron: "45 22 * * 1-5"   # 22:45 UTC, femton minuter efter version 2, undviker krock
+  workflow_dispatch:           # knappen "Run workflow"
 
 permissions:
   contents: write
 
 concurrency:
-  group: temaranking
+  group: temaranking-v3
   cancel-in-progress: false
 
 jobs:
@@ -25,25 +25,17 @@ jobs:
       - name: Installera paket
         run: pip install yfinance pandas numpy
 
-      - name: Visa yfinance-version
-        run: pip show yfinance | head -2
-
-      - name: Kor version 2
-        run: python rank.py
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-
       - name: Kor version 3
         run: python rank_v3.py
-        continue-on-error: true
+
+      - name: Gor v3 till startsida
+        run: cp docs/v3.html docs/index.html
 
       - name: Spara resultatet i repot
-        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "Uppdaterad ranking $(date +%F)"
+          git diff --staged --quiet || git commit -m "Uppdaterad v3 $(date +%F)"
           git pull --rebase
           git push
