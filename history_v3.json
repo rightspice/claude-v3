@@ -26,5 +26,33 @@
    "XLI": 10,
    "XLK": 11
   }
+ },
+ {
+  "date": "2026-12-22",
+  "ranks": {
+   "Cybersecurity": 1,
+   "AI Software": 2,
+   "Tankers / Shipping": 3,
+   "Quantum (spekulativ)": 4,
+   "Space / Defense": 5,
+   "AI / Defense hardware": 6,
+   "AI Optical / Infra / Timing": 7,
+   "AI Servers": 8,
+   "AI Storage / Memory": 9,
+   "Rare Earths / Critical Minerals": 10
+  },
+  "sectors": {
+   "XLV": 1,
+   "XLC": 2,
+   "XLY": 3,
+   "XLP": 4,
+   "XLE": 5,
+   "XLRE": 6,
+   "XLU": 7,
+   "XLF": 8,
+   "XLI": 9,
+   "XLB": 10,
+   "XLK": 11
+  }
  }
 ]

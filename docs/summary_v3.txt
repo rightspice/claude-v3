@@ -1,7 +1,7 @@
-📊 Temarankning v3 2026-12-19
+📊 Temarankning v3 2026-12-22
 🟡 Blandad marknad · föreslaget läge: NEUTRAL
 
-Sektorer: Health Care, Consumer Staples, Communication Services, Real Estate, Consumer Discretionary
+Sektorer: Health Care, Communication Services ▲1, Consumer Discretionary ▲2, Consumer Staples ▼2, Energy ▲1
 Teman: Cybersecurity, AI Software, Tankers / Shipping, Quantum (spekulativ), Space / Defense
-Aktier (NEUTRAL): S, TENB, ZS, PANW, PLTR
-Comeback: Quantum (spekulativ), AI Optical / Infra / Timing, ARQQ, RGTI, IONQ, COHR
+Aktier (NEUTRAL): S, TENB, HNGE, ZS, ZETA
+Comeback: Quantum (spekulativ), Space / Defense, ARQQ, IONQ, RGTI, INFQ
