@@ -1,8 +1,7 @@
-📊 Temarankning v3 2026-12-23
+📊 Temarankning v3 2026-12-24
 🟡 Blandad marknad · föreslaget läge: NEUTRAL
 
-Sektorer: Communication Services ▲1, Health Care ▼1, Consumer Discretionary, Energy ▲1, Real Estate ▲1
-Teman: Cybersecurity, AI Software, Tankers / Shipping, Quantum (spekulativ), Space / Defense
-Aktier (NEUTRAL): S, TENB, HNGE, ZS, ZETA
-Comeback: Quantum (spekulativ), AI Storage / Memory, ARQQ, RGTI, IONQ, INFQ
-Ingen data: SITM
+Sektorer: Communication Services, Health Care, Real Estate ▲2, Consumer Discretionary ▼1, Energy ▼1
+Teman: Cybersecurity, AI Software, Tankers / Shipping, Space / Defense ▲1, Quantum (spekulativ) ▼1
+Aktier (NEUTRAL): S, TENB, HNGE, ZS, PANW
+Comeback: Quantum (spekulativ), AI Storage / Memory, ARQQ, IONQ, INFQ, CRWV
