@@ -1,7 +1,8 @@
-📊 Temarankning v3 2026-12-25
+📊 Temarankning v3 2026-12-26
 🟡 Blandad marknad · föreslaget läge: NEUTRAL
 
-Sektorer: Communication Services, Health Care, Energy ▲2, Real Estate ▼1, Consumer Staples ▲1
-Teman: Cybersecurity, Tankers / Shipping ▲1, AI Software ▼1, AI Servers ▲2, Space / Defense ▼1
+Sektorer: Communication Services, Health Care, Energy, Real Estate, Consumer Staples
+Teman: Cybersecurity, Tankers / Shipping, AI Software, Space / Defense ▲1, AI Servers ▼1
 Aktier (NEUTRAL): S, ZS, TENB, RBRK, PLTR
 Comeback: Space / Defense, AI Servers, ARQQ, EROC, CRWV, ONDS
+Ingen data: RDW
