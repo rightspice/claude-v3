@@ -1,0 +1,59 @@
+{
+ "date": "2026-12-26",
+ "suggest": 1,
+ "m_text": "🟡 Svag marknad",
+ "top_themes": [
+  {
+   "name": "Cybersecurity",
+   "members": [
+    "S",
+    "ZS",
+    "TENB",
+    "RBRK",
+    "PANW",
+    "OKTA",
+    "FTNT",
+    "CRWD"
+   ]
+  },
+  {
+   "name": "Tankers / Shipping",
+   "members": [
+    "CMBT",
+    "EDRY",
+    "INSW",
+    "STNG"
+   ]
+  },
+  {
+   "name": "AI Software",
+   "members": [
+    "ZETA",
+    "PLTR",
+    "FROG",
+    "MSFT",
+    "DDOG"
+   ]
+  },
+  {
+   "name": "AI Servers",
+   "members": [
+    "HPE",
+    "DELL",
+    "SMCI",
+    "PENG",
+    "INTC"
+   ]
+  },
+  {
+   "name": "Space / Defense",
+   "members": [
+    "ARXS",
+    "KRMN",
+    "RKLB",
+    "ONDS",
+    "RDW"
+   ]
+  }
+ ]
+}

@@ -1,8 +1,7 @@
 📊 Temarankning v3 2026-12-26
-🟡 Blandad marknad · föreslaget läge: NEUTRAL
+🟡 Svag marknad · föreslaget läge: BEAR
 
 Sektorer: Communication Services, Health Care, Energy, Real Estate, Consumer Staples
-Teman: Cybersecurity, Tankers / Shipping, AI Software, Space / Defense ▲1, AI Servers ▼1
-Aktier (NEUTRAL): S, ZS, TENB, RBRK, PLTR
+Teman: Cybersecurity, Tankers / Shipping, AI Software, AI Servers, Space / Defense
+Aktier (BEAR): S, ZS, TENB, RBRK, PANW
 Comeback: Space / Defense, AI Servers, ARQQ, EROC, CRWV, ONDS
-Ingen data: RDW
