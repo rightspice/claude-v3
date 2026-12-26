@@ -670,13 +670,13 @@ def main():
 
 
 CSS2 = r"""
-.lnk{display:inline-block;margin:6px 0;color:#f0a3b4}
+.lnk{display:inline-block;margin:6px 0;color:#bdbdbd}
 .sr{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--b);border-radius:8px;padding:6px 10px;margin-bottom:5px;display:grid;grid-template-columns:34px minmax(180px,1.3fr) minmax(250px,1.6fr) minmax(300px,1.5fr);gap:10px;align-items:center}
 .sr .no{color:var(--mut);font-size:13px}.sr .tk{font-size:16px}.l2{font-size:11px;color:var(--mut);margin-top:2px}
 .th{display:inline-block;background:rgba(46,204,140,.16);color:var(--g);border-radius:999px;padding:1px 8px;font-size:11px;margin-top:3px}
 .qr{display:grid;grid-template-columns:34px repeat(5,1fr);gap:2px;margin-bottom:2px;align-items:center}.qr .lb{font-size:10px;color:var(--mut)}
-.qc{border-radius:5px;text-align:center;font-size:11px;padding:1px 0;background:#2e151d;color:var(--mut)}.qc.g{background:rgba(46,204,140,.22);color:var(--g)}.qc.y{background:rgba(245,197,66,.2);color:var(--y)}.qc.e{background:none}
-.bxs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.bx{border-radius:6px;text-align:center;padding:3px 0;font-size:11px;background:#2e151d;color:var(--mut)}.bx span{display:block;font-size:10px;font-weight:700}
+.qc{border-radius:5px;text-align:center;font-size:11px;padding:1px 0;background:#1a1a1a;color:var(--mut)}.qc.g{background:rgba(46,204,140,.22);color:var(--g)}.qc.y{background:rgba(245,197,66,.2);color:var(--y)}.qc.e{background:none}
+.bxs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.bx{border-radius:6px;text-align:center;padding:3px 0;font-size:11px;background:#1a1a1a;color:var(--mut)}.bx span{display:block;font-size:10px;font-weight:700}
 .bx.g{background:rgba(46,204,140,.22);color:var(--g)}.bx.y{background:rgba(245,197,66,.2);color:var(--y)}.bx.x{background:none;border:1px dashed var(--line)}
 .rp{display:inline-block;background:rgba(245,197,66,.2);color:var(--y);border-radius:999px;padding:1px 9px;font-size:11px;margin-left:6px}
 .ir{font-size:11px;color:var(--mut);margin-top:2px}
