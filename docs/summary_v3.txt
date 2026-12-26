@@ -3,5 +3,6 @@
 
 Sektorer: Communication Services, Health Care, Energy, Real Estate, Consumer Staples
 Teman: Cybersecurity, Tankers / Shipping, AI Software, AI Servers, Space / Defense
-Aktier (BEAR): S, ZS, TENB, RBRK, PANW
+Aktier (BEAR): S, ZS, TENB, PANW, ZETA
 Comeback: Space / Defense, AI Servers, ARQQ, EROC, CRWV, ONDS
+Ingen data: RBRK
