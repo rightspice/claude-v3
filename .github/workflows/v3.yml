@@ -2,8 +2,9 @@ name: Temaranking v3
 
 on:
   schedule:
-    - cron: "45 22 * * 1-5"   # 22:45 UTC, femton minuter efter version 2, undviker krock
-  workflow_dispatch:           # knappen "Run workflow"
+    - cron: "45 22 * * 1-5"   # efter USA-borsens stangning, man-fre
+    - cron: "0 7 * * 6"       # lordag morgon: hamtar ikapp bokslut
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,6 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -23,10 +25,15 @@ jobs:
           python-version: "3.12"
 
       - name: Installera paket
-        run: pip install yfinance pandas numpy
+        run: pip install --upgrade yfinance pandas numpy requests
 
-      - name: Kor version 3
+      - name: Marknad, sektorer och teman
         run: python rank_v3.py
+
+      - name: CANSLIM-screener
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python canslim.py
 
       - name: Gor v3 till startsida
         run: cp docs/v3.html docs/index.html
@@ -35,7 +42,8 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
+          rm -rf __pycache__
           git add -A
-          git diff --staged --quiet || git commit -m "Uppdaterad v3 $(date +%F)"
+          git diff --staged --quiet || git commit -m "Uppdaterad $(date +%F)"
           git pull --rebase
           git push
