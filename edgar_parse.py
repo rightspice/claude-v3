@@ -100,17 +100,24 @@ def _prior(qs, end):
 
 
 def _growth(cur, prior):
-    """Returnerar (tillvaxt %, vandning_fran_forlust, forlust_nu)."""
+    """Returnerar (tillvaxt %, vandning_fran_forlust, forlust_nu). Mot forlust raknas procenten mot forlustens storlek."""
     if cur is None or prior is None:
         return None, False, False
-    if prior > 0:
-        if cur <= 0:
-            return None, False, True
-        return round((cur - prior) / prior * 100, 1), False, False
-    # foregaende ar noll eller forlust
-    if cur > 0:
-        return None, True, False
-    return None, False, True
+    pct = None if prior == 0 else round((cur - prior) / abs(prior) * 100, 1)
+    return pct, prior <= 0 and cur > 0, cur <= 0
+
+
+def _annual(ann, n=3):
+    by_end = {e: v for (s, e), (v, f) in ann.items()}
+    ends = sorted(by_end, reverse=True)
+    out = []
+    for end in ends[:n]:
+        p = _prior(by_end, end)
+        if p is None:
+            break
+        g, t, l = _growth(by_end[end], by_end[p])
+        out.append({"y": end.year, "eg": g, "t": 1 if t else 0, "l": 1 if l else 0})
+    return out
 
 
 def summarize(facts, today=None, n_quarters=5):
@@ -120,7 +127,7 @@ def summarize(facts, today=None, n_quarters=5):
         return {"status": "nodata", "why": "SEC saknar data för bolaget"}
     if "us-gaap" not in facts["facts"]:
         return {"status": "nodata", "why": "Inga US GAAP-data (troligen utländskt bolag, 20-F/IFRS)"}
-    eps, _ = _series(facts, EPS_CONCEPTS, "USD/shares")
+    eps, eps_a = _series(facts, EPS_CONCEPTS, "USD/shares")
     rev, _ = _series(facts, REV_CONCEPTS, "USD")
     if not eps:
         return {"status": "nodata", "why": "Inga kvartalsvisa EPS-data hittades"}
@@ -135,9 +142,7 @@ def summarize(facts, today=None, n_quarters=5):
         pr = _prior(rev, end) if end in rev else None
         rg = None
         if end in rev and pr:
-            rg, _t, _l = _growth(rev[end][0], rev[pr][0])
-            if rg is None and _t:
-                rg = None
+            rg = _growth(rev[end][0], rev[pr][0])[0]
         quarters.append({"e": end.strftime("%Y-%m"), "end": end.isoformat(), "eg": eg, "rg": rg,
                          "t": 1 if turn else 0, "l": 1 if loss else 0, "filed": eps[end][1]})
     # utspadning: senaste kvartalet mot samma kvartal ett ar tidigare
@@ -173,5 +178,5 @@ def summarize(facts, today=None, n_quarters=5):
     p = [k for k in eps if abs((tgt - k).days - 364) <= 15]
     if p:
         est_next = (_d(eps[p[0]][1]) + dt.timedelta(days=364)).isoformat() if eps[p[0]][1] else None
-    return {"status": "ok", "q": quarters, "roe": roe, "dil": dil, "est_next": est_next,
+    return {"status": "ok", "v": 2, "years": _annual(eps_a), "q": quarters, "roe": roe, "dil": dil, "est_next": est_next,
             "latest_end": ends[0].isoformat(), "asof": today.isoformat()}

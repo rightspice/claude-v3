@@ -277,6 +277,8 @@ def needs_refresh(c, today):
     if not c:
         return True
     age = (today - dt.date.fromisoformat(c["asof"])).days
+    if c.get("status") == "ok" and c.get("v") != 2:
+        return True
     if c.get("status") != "ok":
         return age >= 30
     if age >= 45:
@@ -303,11 +305,19 @@ def get_fundamentals(tickers, today_d):
                 miss = rng.random() < 0.12
                 eg = round(base * rng.uniform(0.5, 1.8) - (25 if miss else 0) + rng.normal(0, 8), 1)
                 if rng.random() < 0.04:
-                    qs.append({"e": end.strftime("%Y-%m"), "end": end.isoformat(), "eg": None, "rg": round(base * rng.uniform(0.4, 1.2), 1), "t": 1, "l": 0, "filed": ""})
+                    qs.append({"e": end.strftime("%Y-%m"), "end": end.isoformat(), "eg": 140.0, "rg": round(base * rng.uniform(0.4, 1.2), 1), "t": 1, "l": 0, "filed": ""})
                     continue
                 qs.append({"e": end.strftime("%Y-%m"), "end": end.isoformat(), "eg": min(eg, 2400), "rg": round(base * rng.uniform(0.4, 1.2) - (10 if miss else 0), 1), "t": 0, "l": 0, "filed": ""})
             est = (today_d + dt.timedelta(days=int(rng.integers(1, 75)))).isoformat()
-            cache[t] = {"status": "ok", "q": qs, "roe": round(float(rng.normal(16, 12)), 1) if rng.random() > 0.1 else None,
+            ys = []
+            for k in range(3):
+                g = round(float(rng.normal(base if good else 5, 30)), 1)
+                ys.append({"y": 2025 - k, "eg": g, "t": 0, "l": 1 if g < -60 else 0})
+            if rng.random() < 0.15:
+                qs[4].update({"eg": 80.0, "l": 1, "t": 0})
+            if rng.random() < 0.15:
+                qs[3].update({"eg": -45.0, "l": 0, "t": 0})
+            cache[t] = {"status": "ok", "v": 2, "years": ys, "q": qs, "roe": round(float(rng.normal(16, 12)), 1) if rng.random() > 0.1 else None,
                         "dil": round(float(rng.normal(3, 8)), 1), "est_next": est, "latest_end": qs[0]["end"], "asof": today_d.isoformat()}
         return cache, 0, ""
     if not SEC_UA or "@" not in SEC_UA:
@@ -345,7 +355,7 @@ def get_fundamentals(tickers, today_d):
 
 # ---------- regler (samma som i webblasaren) ----------
 def approved(q, qmin):
-    return bool((q.get("t") or (q.get("eg") is not None and q["eg"] >= qmin)) and q.get("rg") is not None and q["rg"] >= qmin)
+    return bool(not q.get("l") and (q.get("t") or (q.get("eg") is not None and q["eg"] >= qmin)) and q.get("rg") is not None and q["rg"] >= qmin)
 
 
 def scan_pass(s, th):
@@ -537,6 +547,7 @@ def main():
             nodata_f.append({"t": t, "why": (f or {}).get("why", "ej hämtad än")})
             continue
         qs = [{k: q[k] for k in ("e", "eg", "rg", "t", "l")} for q in f["q"]]
+        years = f.get("years", [])
         fund = []
         for q in qs[:3]:
             e = 100.0 if q["t"] else min(max(q["eg"] or 0, 0), 100)
@@ -563,7 +574,7 @@ def main():
         stocks.append({"t": t, "n": meta.get(t, {}).get("name") or uni.get(t, {}).get("name", ""), "ex": uni.get(t, {}).get("ex", ""),
                        "gl": r["gl"], "gr": r["gr"], "th": r["th"], "routes": r["routes"], "mc": r["mc"], "px": round(r["px"], 2),
                        "p": r["p"], "b": r["b"], "adr": r["adr"], "dv": round(r["dv"] / 1e6, 2), "v10": round((r["v10"] or 0) / 1e6, 2), "rs": rsv, "ud": ud, "dil": dil, "S": s_flag, "roe": f.get("roe"), "inst": inst,
-                       "q": qs, "fund": round(fund_s, 1), "sc": round(0.5 * rsv + 0.5 * fund_s, 1), "ok": True,
+                       "q": qs, "years": years, "fund": round(fund_s, 1), "sc": round(0.5 * rsv + 0.5 * fund_s, 1), "ok": True,
                        "trap": TRAPS.get(t, ""), "est": f.get("est_next")})
 
     # ----- rapportdatum (Yahoo-kalender, annars uppskattning) för de som kan hamna på listorna -----
@@ -659,27 +670,28 @@ def main():
 
 
 CSS2 = r"""
-.lnk{display:inline-block;margin:6px 0;color:#7fb6ee}
-.sr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:34px minmax(180px,1.3fr) minmax(250px,1.6fr) minmax(300px,1.5fr);gap:10px;align-items:center}
+.lnk{display:inline-block;margin:6px 0;color:#f0a3b4}
+.sr{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--b);border-radius:8px;padding:6px 10px;margin-bottom:5px;display:grid;grid-template-columns:34px minmax(180px,1.3fr) minmax(250px,1.6fr) minmax(300px,1.5fr);gap:10px;align-items:center}
 .sr .no{color:var(--mut);font-size:13px}.sr .tk{font-size:16px}.l2{font-size:11px;color:var(--mut);margin-top:2px}
 .th{display:inline-block;background:rgba(46,204,140,.16);color:var(--g);border-radius:999px;padding:1px 8px;font-size:11px;margin-top:3px}
-.qr{display:grid;grid-template-columns:34px repeat(5,1fr);gap:3px;margin-bottom:3px;align-items:center}.qr .lb{font-size:10px;color:var(--mut)}
-.qc{border-radius:5px;text-align:center;font-size:11px;padding:3px 0;background:#1b2542;color:var(--mut)}.qc.g{background:rgba(46,204,140,.22);color:var(--g)}.qc.y{background:rgba(245,197,66,.2);color:var(--y)}.qc.e{background:none}
-.bxs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.bx{border-radius:6px;text-align:center;padding:3px 0;font-size:11px;background:#1b2542;color:var(--mut)}.bx span{display:block;font-size:10px;font-weight:700}
+.qr{display:grid;grid-template-columns:34px repeat(5,1fr);gap:2px;margin-bottom:2px;align-items:center}.qr .lb{font-size:10px;color:var(--mut)}
+.qc{border-radius:5px;text-align:center;font-size:11px;padding:1px 0;background:#2e151d;color:var(--mut)}.qc.g{background:rgba(46,204,140,.22);color:var(--g)}.qc.y{background:rgba(245,197,66,.2);color:var(--y)}.qc.e{background:none}
+.bxs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.bx{border-radius:6px;text-align:center;padding:3px 0;font-size:11px;background:#2e151d;color:var(--mut)}.bx span{display:block;font-size:10px;font-weight:700}
 .bx.g{background:rgba(46,204,140,.22);color:var(--g)}.bx.y{background:rgba(245,197,66,.2);color:var(--y)}.bx.x{background:none;border:1px dashed var(--line)}
 .rp{display:inline-block;background:rgba(245,197,66,.2);color:var(--y);border-radius:999px;padding:1px 9px;font-size:11px;margin-left:6px}
 .ir{font-size:11px;color:var(--mut);margin-top:2px}
 .tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.tri .card{padding:10px 12px}.tri h3{margin:0 0 6px;font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}summary{cursor:pointer;font-weight:600}
 .ck input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:6px 8px;font-size:14px;width:120px;text-transform:uppercase}
-.ck ul{margin:8px 0 0;padding-left:18px}.ck li{margin:3px 0}.okl{color:var(--g)}.nol{color:var(--y)}
+.ck ul{margin:8px 0 0;padding-left:18px}.ck li{margin:3px 0}.qc.lg{color:var(--g)}.qr.yr{margin-top:4px;border-top:1px solid var(--line);padding-top:3px}.okl{color:var(--g)}.nol{color:var(--y)}
 @media(max-width:760px){.pager{position:static}}
 @media(max-width:900px){.sr{grid-template-columns:28px 1fr}.sr .qq,.sr .bxs{grid-column:1 / -1}}
 """
 
 TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CANSLIM-screener</title><style>__CSS__</style></head><body>
-<header><div class="sm">CANSLIM-SCREENER · VERSION 4</div><h1>De starkaste aktierna just nu</h1><div class="sm" id="meta"></div><div id="pre"></div><a class="lnk" href="index.html">← Marknad, sektorer och teman</a></header>
+<nav class="tabs"><a href="index.html">Marknad &amp; teman</a><a class="on" href="canslim.html">CANSLIM</a></nav>
+<header><div class="sm">CANSLIM-SCREENER · VERSION 4</div><h1>De starkaste aktierna just nu</h1><div class="sm" id="meta"></div><div id="pre"></div></header>
 <div class="pager" id="pager"></div>
 <div id="warn"></div><section id="top5"></section><section id="top20"></section><section id="news"></section><section id="check"></section><section id="foot"></section>
 <script type="application/json" id="data">__DATA__</script>
@@ -697,33 +709,39 @@ const f1=v=>String(v).replace('.',',');
 const mcap=m=>m==null?'?':(m>=1e9?f1((m/1e9).toFixed(1))+' mdr USD':Math.round(m/1e6)+' mn USD');
 const tvl=t=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(t);
 const tk=t=>'<a class="tk" href="'+tvl(t)+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
-function approved(q){return !!((q.t||(q.eg!=null&&q.eg>=qmin))&&q.rg!=null&&q.rg>=qmin)}
+function approved(q){return !!(!q.l&&(q.t||(q.eg!=null&&q.eg>=qmin))&&q.rg!=null&&q.rg>=qmin)}
 function scanPass(s,th){return KEYS.some((k,i)=>s.b[i]&&s.p[i]!=null&&s.p[i]>=th[k])}
 function eligible(s){const th=thr[MODES[mode]];if(s.q.length<3||!scanPass(s,th)||s.rs<D.rsmin)return false;
   if(!(approved(s.q[0])&&approved(s.q[1])&&approved(s.q[2])))return false;
   if(MODES[mode]==='BEAR'&&(s.p[1]==null||D.spy3==null||s.p[1]<=D.spy3))return false;return true}
 function inRow(s){let n=0;for(const q of s.q){if(approved(q))n++;else break}return n}
+function pct(v){if(v==null)return '–';const n=Math.round(v);if(n>=999)return '999+%';if(n<=-999)return '−999%';return (n>0?'+':(n<0?'−':''))+Math.abs(n)+'%'}
 function gcell(v,q,kind){ // kind eg/rg
-  if(kind==='eg'&&q.t)return '<div class="qc g">Vinst</div>';
-  if(kind==='eg'&&q.eg==null)return '<div class="qc">förlust</div>';
-  if(v==null)return '<div class="qc">–</div>';
-  const t=v>=999?'999+':Math.round(v)+'%';
-  return '<div class="qc '+(v>=qmin?'g':(v>=20?'y':''))+'">'+(v>0?'+':'')+t+'</div>'}
+  const loss=kind==='eg'&&q.l,turn=kind==='eg'&&q.t;
+  let c='';
+  if(loss){c=(v!=null&&v>0)?'lg':''}
+  else if(turn||(v!=null&&v>=qmin))c='g';
+  else if(v!=null&&v>=20)c='y';
+  return '<div class="qc '+c+'"'+(loss?' title="Förlust i kvartalet"':(turn?' title="Från förlust till vinst"':''))+'>'+pct(v)+'</div>'}
 function box(l,cls,val){return '<div class="bx '+cls+'"><span>'+l+'</span>'+val+'</div>'}
 function row(s,i){
   const qs=s.q.slice(0,5).slice().reverse();while(qs.length<5)qs.unshift(null);
   const e=qs.map(q=>q?gcell(q.eg,q,'eg'):'<div class="qc e"></div>').join(''),r=qs.map(q=>q?gcell(q.rg,q,'rg'):'<div class="qc e"></div>').join('');
   const q0=s.q[0],ap0=approved(q0);
-  const cc=ap0?'g':((q0.eg!=null||q0.t)&&q0.rg!=null&&Math.min(q0.t?99:q0.eg,q0.rg)>=20?'y':'');
-  const cv=q0.t?'Vinst':(q0.eg==null?'förlust':(q0.eg>=999?'999+':Math.round(q0.eg)+'%'));
-  const a=s.roe==null?box('A','x','Hittar ej'):box('A',s.roe>=17?'g':(s.roe>=12?'y':''),Math.round(s.roe)+'% ROE');
+  const cc=ap0?'g':(!q0.l&&(q0.eg!=null||q0.t)&&q0.rg!=null&&Math.min(q0.t?99:q0.eg,q0.rg)>=20?'y':'');
+  const cv=pct(q0.eg);
+  const ys=(s.years||[]).slice(0,3),yok=y=>!y.l&&(y.t||(y.eg!=null&&y.eg>=25));
+  const all3=ys.length===3&&ys.every(yok),r17=s.roe!=null&&s.roe>=17;
+  const a=(!ys.length&&s.roe==null)?box('A','x','Hittar ej'):box('A',all3&&r17?'g':(s.roe!=null&&s.roe<0?'':((ys.length&&yok(ys[0]))||r17?'y':'')),s.roe==null?'ROE ?':'ROE '+pct(s.roe).replace('+',''));
+  const yr=ys.slice().reverse();while(yr.length<5)yr.unshift(null);
+  const yh=yr.map(y=>{if(!y)return '<div class="qc e"></div>';const c=y.l?(y.eg>0?'lg':''):(yok(y)?'g':(y.eg>=20?'y':''));return '<div class="qc '+c+'" title="Helår '+y.y+'">'+pct(y.eg)+'</div>'}).join('');
   const sv=(s.ud==null?'?':'×'+f1(s.ud))+(s.dil!=null&&s.dil>10?' utsp.':'');
   const l=s.rs>=80?'g':(s.rs>=70?'y':'');
   const iv=s.inst==null?box('I','x','Hittar ej'):box('I',s.inst>=25?'g':(s.inst>=10?'y':''),Math.round(s.inst)+'%');
   const n=inRow(s);
   const pill=(s.nr&&s.nr.td<=10)?'<span class="rp">rapport om '+(s.nr.est?'ca ':'')+s.nr.td+' börsdagar</span>':'';
   return '<div class="sr"><div class="no">'+(i+1)+'</div><div>'+tk(s.t)+pill+'<div class="sm">'+esc(s.n)+'</div><div class="l2">'+esc(s.gl)+(s.gr?' #'+s.gr:'')+' · '+mcap(s.mc)+'</div>'+(s.th?'<span class="th">'+esc(s.th)+'</span>':'')+(s.trap?'<div class="trap">⚠ '+esc(s.trap)+'</div>':'')+'</div>'+
-   '<div class="qq"><div class="qr"><span class="lb">EPS</span>'+e+'</div><div class="qr"><span class="lb">Sales</span>'+r+'</div><div class="ir">'+n+' i rad godkända av senaste '+s.q.length+' · poäng '+s.sc+'</div></div>'+
+   '<div class="qq"><div class="qr"><span class="lb">EPS</span>'+e+'</div><div class="qr"><span class="lb">Sales</span>'+r+'</div><div class="qr yr"><span class="lb">År</span>'+yh+'</div><div class="ir">'+n+' i rad godkända av senaste '+s.q.length+' · poäng '+s.sc+'</div></div>'+
    '<div class="bxs">'+box('C',cc,cv)+a+box('N','x','Ej mätt')+box('S',s.S,sv)+box('L',l,'RS '+s.rs)+iv+'</div></div>'}
 function renderTop(){
   const th=thr[MODES[mode]];
@@ -755,7 +773,7 @@ function renderNews(){
   if(!n){$('#news').innerHTML=h+'<div class="card empty">Första körningen. Jämförelsen börjar nästa dag.</div>';return}
   const by={};D.stocks.forEach(s=>by[s.t]=s);
   h+='<div class="tri"><div class="card"><h3>Nya på Topp 20</h3>'+(n.new.length?n.new.map(t=>'<div>'+tk(t)+' <span class="sm">'+esc((by[t]||{}).n||'')+'</span></div>').join(''):'<div class="sm">Inga nya.</div>')+'</div>'+
-  '<div class="card"><h3>Rapporterade sedan sist</h3>'+(n.rep.length?n.rep.map(r=>'<div>'+tk(r.t)+' <span class="sm">'+r.e+' · EPS '+(r.tn?'Vinst':(r.eg==null?'förlust':Math.round(r.eg)+'%'))+' · Sales '+(r.rg==null?'?':Math.round(r.rg)+'%')+'</span></div>').join(''):'<div class="sm">Ingen på listorna har rapporterat.</div>')+'</div>'+
+  '<div class="card"><h3>Rapporterade sedan sist</h3>'+(n.rep.length?n.rep.map(r=>'<div>'+tk(r.t)+' <span class="sm">'+r.e+' · EPS '+pct(r.eg)+' · Sales '+pct(r.rg)+'</span></div>').join(''):'<div class="sm">Ingen på listorna har rapporterat.</div>')+'</div>'+
   '<div class="card"><h3>Försvann från Topp 20</h3>'+(n.gone.length?n.gone.map(g=>'<div>'+tk(g.t)+' <span class="sm">'+esc(g.why)+'</span></div>').join(''):'<div class="sm">Ingen försvann.</div>')+'</div></div><div class="fn2">Jämfört med '+n.since+', med standardgränserna.</div>';
   $('#news').innerHTML=h}
 function diag(t){
@@ -803,8 +821,8 @@ function renderStatic(){
   $('#check').innerHTML='<details class="ck"><summary>Kolla ticker</summary><div style="margin-top:8px"><input id="cki" placeholder="t.ex. NVDA" oninput="diag(this.value)"></div><div id="ckout" class="sm" style="font-size:13px"></div></details>';
   let f='<details><summary>Bolag utan kvartalsdata ('+D.nodata.length+')</summary><div class="sm" style="margin:8px 0">Klarar prisgränserna och gruppfiltret men har ingen användbar kvartalsdata, och kan därför inte bedömas. Utländska bolag (20-F) är vanligast.</div>'+D.nodata.map(x=>'<span class="tag" title="'+esc(x.why)+'">'+esc(x.t)+'</span>').join('')+'</details>';
   f+='<details><summary>Så läser du sidan</summary><div class="sm" style="margin-top:8px;font-size:12px;line-height:1.6">'+
-   '<b>Urval:</b> aktier på NYSE och Nasdaq som klarar minst en av dina tre prisscanner (1M, 3M, 6M), är i en ledande sektor, bransch eller tema (topp 5), har RS minst '+D.rsmin+', har de tre senaste kvartalen godkända (EPS och sales minst '+qmin+' % mot samma kvartal året innan) och, i BEAR, slår marknaden på 3M. Aktier som går från förlust till vinst räknas som godkända ("Vinst").<br>'+
-   '<b>C</b> = senaste kvartalet. <b>A</b> = avkastning på eget kapital (ROE) senaste helår: grön ≥ 17 %. <b>N</b> = ej mätt (kräver läsning av nyheter). <b>S</b> = upp/ned-volym över 20 dagar minst 1,2 och ingen utspädning över 10 %. <b>L</b> = RS, grön ≥ 80. <b>I</b> = institutionellt ägande från Yahoo, ungefärlig uppgift.<br>'+
+   '<b>Urval:</b> aktier på NYSE och Nasdaq som klarar minst en av dina tre prisscanner (1M, 3M, 6M), är i en ledande sektor, bransch eller tema (topp 5), har RS minst '+D.rsmin+', har de tre senaste kvartalen godkända (EPS och sales minst '+qmin+' % mot samma kvartal året innan) och, i BEAR, slår marknaden på 3M. Från förlust till vinst räknas som godkänt, och procenten är då räknad mot förlustens storlek. Minskad förlust visas med grön siffra i grå ruta och är inte godkänd.<br>'+
+   '<b>C</b> = senaste kvartalet. <b>A</b> = raden "År" visar EPS-tillväxt de tre senaste räkenskapsåren (senaste till höger). Grön A-ruta = alla tre minst 25 % och ROE minst 17 %, gul = senaste året eller ROE klarar sin gräns. Äldre år kan bli fel vid aktiesplit. <b>N</b> = ej mätt (kräver läsning av nyheter). <b>S</b> = upp/ned-volym över 20 dagar minst 1,2 och ingen utspädning över 10 %. <b>L</b> = RS, grön ≥ 80. <b>I</b> = institutionellt ägande från Yahoo, ungefärlig uppgift.<br>'+
    '<b>RS</b> = 40 % senaste kvartalet + 20 % vardera av de tre föregående, rangordnat 1–99 mot hela universumet. Det är en IBD-lik uträkning och inte IBD:s egen.<br>'+
    '<b>Fördröjning:</b> bokslutssiffrorna kommer från SEC:s databas och dyker upp när bolaget lämnat in sin kvartalsrapport (10-Q/10-K), ofta några dagar efter pressmeddelandet. EPS är GAAP och inte justerad vinst, så siffrorna kan avvika från TradingView och från bolagets egna rubrikvinst. Q4 räknas som helår minus nio månader.<br>'+
    '<b>Rapport om N börsdagar:</b> från Yahoos kalender. "ca" betyder uppskattad från fjolårets datum.</div></details>';

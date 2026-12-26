@@ -394,7 +394,7 @@ def main():
 
 
 CSS = r"""
-:root{--bg:#0b1020;--card:#121a30;--line:#222c4a;--txt:#e6ebf8;--mut:#8592b5;--g:#2ecc8c;--r:#f06262;--y:#f5c542;--b:#378ADD}
+:root{--bg:#12080b;--card:#1d0e13;--line:#3b1d27;--txt:#f4eaed;--mut:#ab8f97;--g:#2ecc8c;--r:#f06262;--y:#f5c542;--b:#8e1f38}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,sans-serif;padding:0 16px 40px}
 a{color:inherit}.sm{color:var(--mut);font-size:11px}.pos{color:var(--g)}.neg{color:var(--r)}
 header{padding:16px 0 8px}h1{font-size:26px;margin:2px 0}h2{font-size:13px;margin:26px 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
@@ -403,7 +403,7 @@ header{padding:16px 0 8px}h1{font-size:26px;margin:2px 0}h2{font-size:13px;margi
 .nav{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;width:44px;height:44px;font-size:18px;cursor:pointer}
 .nav:hover{border-color:var(--b)}.mid{min-width:180px;text-align:center}.mn{font-size:22px;font-weight:700;letter-spacing:.08em}.ms{font-size:11px;color:var(--mut)}
 .dots3{display:flex;gap:6px;justify-content:center;margin-top:4px}.dots3 i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots3 i.on{background:var(--b)}
-.sug{display:inline-block;margin-top:2px;background:rgba(55,138,221,.2);color:#7fb6ee;border-radius:8px;padding:1px 8px;font-size:11px}
+.sug{display:inline-block;margin-top:2px;background:rgba(178,48,76,.3);color:#f0a3b4;border-radius:8px;padding:1px 8px;font-size:11px}
 .thr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}.thr label{font-size:12px;color:var(--mut)}
 .thr input{width:58px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 6px;font-size:13px}
 .rs{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px}
@@ -417,23 +417,30 @@ header{padding:16px 0 8px}h1{font-size:26px;margin:2px 0}h2{font-size:13px;margi
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}.chip{border-radius:6px;padding:4px 0;text-align:center;font-size:12px}.chip span{display:block;font-size:10px;color:var(--mut)}
 .chips3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}
 .ch{width:100%;height:64px;display:block;margin-bottom:4px}.leg{font-size:10px;color:var(--mut);margin-bottom:10px}
-.ld{display:grid;grid-template-columns:50px 1fr 120px;gap:8px;align-items:center;font-size:12px;margin-bottom:5px}.bar{height:7px;border-radius:4px;background:#1b2542}.bar i{display:block;height:7px;border-radius:4px}
-.fg{background:var(--g)}.fy{background:var(--y)}.fn{background:#4a5578}.dd{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:12px;color:var(--mut)}.dd b{color:var(--txt)}
+.ld{display:grid;grid-template-columns:50px 1fr 120px;gap:8px;align-items:center;font-size:12px;margin-bottom:5px}.bar{height:7px;border-radius:4px;background:#2e151d}.bar i{display:block;height:7px;border-radius:4px}
+.fg{background:var(--g)}.fy{background:var(--y)}.fn{background:#6b4a53}.dd{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:12px;color:var(--mut)}.dd b{color:var(--txt)}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1000px}th,td{padding:5px 6px;font-size:12px;text-align:center;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-weight:500;font-size:11px}td.l,th.l{text-align:left}.pc{display:block;border-radius:5px;padding:3px 0}.pc.ok{outline:1px solid var(--g)}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}.pg{background:rgba(46,204,140,.2);color:var(--g)}.py{background:rgba(245,197,66,.2);color:var(--y)}
 .tk{font-weight:700;text-decoration:none}.tk:hover{text-decoration:underline}.btn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;margin-bottom:8px}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#1b2542;margin:2px 4px 2px 0}.fn2{font-size:11px;color:var(--mut);margin-top:8px}
-.empty{padding:18px;color:var(--mut);text-align:center}.trap{color:var(--y);font-size:11px;margin-top:2px;text-align:left}.nw{background:#1b2542;color:var(--mut);border-radius:6px;padding:0 5px;font-size:10px;margin-left:4px}
-.mob{display:none}.sk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#2e151d;margin:2px 4px 2px 0}.fn2{font-size:11px;color:var(--mut);margin-top:8px}
+.empty{padding:18px;color:var(--mut);text-align:center}.trap{color:var(--y);font-size:11px;margin-top:2px;text-align:left}.nw{background:#2e151d;color:var(--mut);border-radius:6px;padding:0 5px;font-size:10px;margin-left:4px}
+.mob{display:none}
+.tabs{position:sticky;top:0;z-index:10;display:flex;gap:4px;margin:0 -16px;padding:6px 16px 0;background:#2a0d16;border-bottom:2px solid var(--b)}
+.tabs a{padding:7px 16px;text-decoration:none;border-radius:8px 8px 0 0;color:var(--mut);font-weight:600;font-size:13px}.tabs a.on{background:var(--b);color:#fff}.sk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .sk .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sk .fl{font-size:12px;margin-top:6px;color:var(--mut)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px}
 .row{display:grid;grid-template-columns:1fr repeat(4,56px);gap:6px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}.row .pc{font-size:11px}
 @media(max-width:760px){.tbl{display:none}.mob{display:block}.thr{margin-left:0}h1{font-size:22px}}
+body{font-size:13px}h1{font-size:20px}header{padding:10px 0 4px}h2{margin:16px 0 6px}
+.card,.b,.sk{border-radius:8px;padding:9px 10px}.cards,.two{gap:8px}.chips{margin-bottom:6px}.ch{height:48px}.ld{margin-bottom:3px}
+.pager{top:36px;padding:6px 0}.nav{width:34px;height:34px;font-size:15px}.mn{font-size:17px}
+@media(max-width:760px){.pager{position:static}}
 """
 
 TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Temarankning v3</title><style>__CSS__</style></head><body>
+<nav class="tabs"><a class="on" href="index.html">Marknad &amp; teman</a><a href="canslim.html">CANSLIM</a></nav>
 <header><div class="sm">TEMARANKNING · VERSION 3</div><h1>Var finns styrkan just nu?</h1><div class="sm" id="meta"></div><div id="pre"></div></header>
 <div class="pager" id="pager"></div>
 <section id="market"></section><section id="sectors"></section><section id="themes"></section><section id="stocks"></section><section id="comeback"></section><section id="radar"></section><section id="small"></section><section id="missing"></section>
@@ -461,7 +468,7 @@ function chart(a,b,lab,bl){
   if(!a)return '<div class="sm" style="margin-bottom:10px">Ingen kurva (för lite data)</div>';
   const all=a.concat(b||[]);const lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);const W=300,H=64;
   const p=s=>s.map((v,i)=>(i/(s.length-1)*W).toFixed(1)+','+(H-4-(v-lo)/((hi-lo)||1)*(H-8)).toFixed(1)).join(' ');
-  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="ch">'+(b?'<polyline points="'+p(b)+'" fill="none" stroke="#878787" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>':'')+'<polyline points="'+p(a)+'" fill="none" stroke="#378ADD" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="leg">blå = '+esc(lab)+(b?' · grå = '+bl:'')+' · 6 månader</div>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="ch">'+(b?'<polyline points="'+p(b)+'" fill="none" stroke="#878787" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>':'')+'<polyline points="'+p(a)+'" fill="none" stroke="#d9546e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="leg">linjen = '+esc(lab)+(b?' · grå = '+bl:'')+' · 6 månader</div>';
 }
 function tvl(t){return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(t)}
 function tk(t){return '<a class="tk" href="'+tvl(t)+'" target="_blank" rel="noopener">'+esc(t)+'</a>'}
@@ -525,7 +532,7 @@ function stockRow(s,th,i){
   const n=passN(s.per,th);
   const cell=k=>{const ok=s.per[k]!=null&&s.per[k]>=th[k];return '<td><span class="pc'+(ok?' ok':'')+'" style="'+heat(s.per[k])+'">'+fmt0(s.per[k])+'</span></td>'};
   const sp=s.spark||[];const lo=Math.min.apply(null,sp),hi=Math.max.apply(null,sp);
-  const spk=sp.length?'<svg viewBox="0 0 70 22" width="70" height="22"><polyline fill="none" stroke="#378ADD" stroke-width="1.5" points="'+sp.map((v,j)=>(j/(sp.length-1)*70).toFixed(1)+','+(20-(v-lo)/((hi-lo)||1)*18).toFixed(1)).join(' ')+'"/></svg>':'';
+  const spk=sp.length?'<svg viewBox="0 0 70 22" width="70" height="22"><polyline fill="none" stroke="#d9546e" stroke-width="1.5" points="'+sp.map((v,j)=>(j/(sp.length-1)*70).toFixed(1)+','+(20-(v-lo)/((hi-lo)||1)*18).toFixed(1)).join(' ')+'"/></svg>':'';
   const nw=s.short?'<span class="nw">ny</span>':'';
   const trap=s.trap?'<div class="trap">⚠ '+esc(s.trap)+'</div>':'';
   return '<tr><td class="sm">'+(i+1)+'</td><td class="l">'+tk(s.t)+nw+'<div class="sm">'+esc(s.name)+'</div>'+trap+'</td><td class="l sm">'+esc(s.themes.join(', '))+'</td>'+cell('1M')+cell('3M')+cell('6M')+
@@ -557,7 +564,7 @@ function renderTeaser(){
     l.forEach((x,i)=>{h+='<div class="row" style="grid-template-columns:24px 1fr auto"><span class="sm">'+(i+1)+'</span><span>'+tk(x.t)+' <span class="sm">'+esc(x.n)+' · '+esc(x.gl)+'</span></span><span class="sm">RS '+x.rs+'</span></div>'});
     h+='<div class="sm" style="margin-top:8px">Uppdaterad '+esc(TOP.date)+'</div>'}
   else h+='<div class="sm">'+(TOPERR?'Listan är inte skapad ännu.':'Hämtar…')+'</div>';
-  $('#stocks').innerHTML=h+'<div style="margin-top:8px"><a href="canslim.html" style="color:#7fb6ee">Öppna hela CANSLIM-screenern →</a></div></div>';
+  $('#stocks').innerHTML=h+'<div style="margin-top:8px"><a href="canslim.html" style="color:#f0a3b4">Öppna hela CANSLIM-screenern →</a></div></div>';
 }
 fetch('canslim_top.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{TOP=j;renderTeaser()}).catch(()=>{TOPERR=true;renderTeaser()});
 renderStatic();renderPager();renderBody();
