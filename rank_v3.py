@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DEMO = "--demo" in sys.argv
 PERIODS = {"1W": 5, "1M": 21, "3M": 63, "6M": 126, "1Y": 252}  # handelsdagar
 KEYS = ("1M", "3M", "6M")
-MODE_NAMES = ["BULL", "NEUTRAL", "BEAR"]
+MODE_NAMES = ["BULL", "BEAR"]
 
 
 def load_json(name, default):
@@ -44,7 +44,7 @@ BENCH = CFG["benchmarks"]
 THEMES = CFG["themes"]
 SECTORS = CFG["sectors"]
 RADAR = CFG["radar"]
-MODES = CFG["modes"]
+MODES = {k: CFG["modes"][k] for k in MODE_NAMES}
 MIN_PASS = CFG.get("min_pass", 2)
 MIN_MEM = CFG.get("min_theme_members", 3)
 TRAPS = {
@@ -252,13 +252,9 @@ def main():
     reasons.append("SPY och QQQ " + ("båda över" if both200 else "inte båda över") + " 200d")
     if b50 is not None:
         reasons.append(f"{b50} % av dina bolag över 50d, {b200} % över 200d, {hi} nära 52v-high")
-    if both50 and both200 and (b50 or 0) >= 60:
-        suggest = 0
-    elif any_u200 and (b50 if b50 is not None else 50) < 40:
-        suggest = 2
-    else:
-        suggest = 1
-    m_text = ["🟢 Stark marknad", "🟡 Blandad marknad", "🟡 Svag marknad"][suggest]
+    weak = any_u200 or (not both50 and (b50 if b50 is not None else 50) < 40)
+    suggest = 1 if weak else 0
+    m_text = "🟡 Svag marknad" if weak else ("🟢 Stark marknad" if both50 and (b50 or 0) >= 60 else "🟢 Uppåttrend, men blandad bredd")
 
     # ----- teman -----
     rows, small = [], []
@@ -355,6 +351,9 @@ def main():
             radar.append({"etf": e, "label": label, "per": tp[e], "score": s, "flag": flag})
     radar.sort(key=lambda r: -r["score"])
 
+    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
+    save_json(os.path.join("docs", "groups.json"), {"date": today, "suggest": suggest, "m_text": m_text,
+              "top_themes": [{"name": r["name"], "members": [m["t"] for m in r["members"]]} for r in rows[: CFG.get("top_themes", 5)]]})
     short_hist = [s["t"] for s in stocks if s["short"]]
     top_t = rows[: CFG.get("top_themes", 5)]
     top_s = srows[: CFG.get("top_sectors", 5)]
@@ -442,8 +441,8 @@ TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta 
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
-const MODES=['BULL','NEUTRAL','BEAR'];
-const SUB={BULL:'Stark marknad, höga krav',NEUTRAL:'Mellanläge',BEAR:'Svag marknad, lägre krav för fler alternativ'};
+const MODES=['BULL','BEAR'];
+const SUB={BULL:'Stark marknad, höga krav',BEAR:'Svag marknad, lägre krav för fler alternativ'};
 const PER=['1W','1M','3M','6M'];
 const KEYS=['1M','3M','6M'];
 let mode=D.suggest;
@@ -491,7 +490,7 @@ function renderStatic(){
 
   if(D.small.length){h='<h2>Teman med färre än '+D.min_members+' bolag · visas inte i rankingen</h2><div class="card">';
     D.small.forEach(s=>{h+='<div class="row" style="grid-template-columns:1fr"><span><b>'+esc(s.name)+'</b> '+s.members.map(m=>tk(m.t)+' <span class="sm">'+KEYS.map(k=>fmt0(m.per[k]).replace(' %','')).join(' · ')+' %</span>').join(' · ')+'</span></div>'});
-    $('#small').innerHTML=h+'</div><div class="fn2">Ett tema med ett eller två bolag säger mer om bolaget än om temat. Bolagen finns kvar i aktielistan.</div>'}
+    $('#small').innerHTML=h+'</div><div class="fn2">Ett tema med ett eller två bolag säger mer om bolaget än om temat. Bolagen ingår fortfarande i CANSLIM-screenern.</div>'}
   let m='';
   if(D.missing.length)m+='<h2>Ingen data hittades</h2><div class="sm" style="margin-bottom:6px">Kontrollera tickersymbolen (Yahoo kan använda annat format än TradingView).</div>'+D.missing.map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
   if(D.short_hist.length)m+='<h2>För kort historik (ny aktie)</h2><div class="sm" style="margin-bottom:6px">Saknar 6 månaders kurser och kan inte klara 6M-gränsen.</div>'+D.short_hist.map(t=>'<span class="tag">'+esc(t)+'</span>').join('');
@@ -501,12 +500,12 @@ function renderStatic(){
 function renderPager(){
   const m=MODES[mode],th=thr[m];
   const sug=mode===D.suggest?'<div class="sug">Föreslaget av marknadsläget</div>':'<div><a href="#" class="sm" onclick="setMode('+D.suggest+');return false">Gå till föreslaget: '+MODES[D.suggest]+'</a></div>';
-  $('#pager').innerHTML='<button class="nav" onclick="go(-1)" aria-label="Föregående sida">◀</button><div class="mid"><div class="mn">'+m+'</div><div class="ms">Sida '+(mode+1)+' av 3 · '+SUB[m]+'</div>'+sug+'<div class="dots3">'+MODES.map((x,i)=>'<i class="'+(i==mode?'on':'')+'"></i>').join('')+'</div></div><button class="nav" onclick="go(1)" aria-label="Nästa sida">▶</button><div class="thr">'+KEYS.map(k=>'<label>'+k+' ≥ <input type="number" id="th'+k+'" value="'+th[k]+'" min="0" step="5"> %</label>').join('')+'<button class="rs" onclick="resetThr()">Återställ</button></div>';
+  $('#pager').innerHTML='<button class="nav" onclick="go(-1)" aria-label="Föregående sida">◀</button><div class="mid"><div class="mn">'+m+'</div><div class="ms">Sida '+(mode+1)+' av 2 · '+SUB[m]+'</div>'+sug+'<div class="dots3">'+MODES.map((x,i)=>'<i class="'+(i==mode?'on':'')+'"></i>').join('')+'</div></div><button class="nav" onclick="go(1)" aria-label="Nästa sida">▶</button><div class="thr">'+KEYS.map(k=>'<label>'+k+' ≥ <input type="number" id="th'+k+'" value="'+th[k]+'" min="0" step="5"> %</label>').join('')+'<button class="rs" onclick="resetThr()">Återställ</button></div>';
   KEYS.forEach(k=>{document.getElementById('th'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){thr[MODES[mode]][k]=v;saveThr();renderBody()}})});
 }
 function saveThr(){try{localStorage.setItem('thr_v3',JSON.stringify(thr))}catch(e){}}
 function setMode(i){mode=i;renderPager();renderBody()}
-function go(d){setMode((mode+d+3)%3)}
+function go(d){setMode((mode+d+2)%2)}
 function resetThr(){thr=JSON.parse(JSON.stringify(D.modes));saveThr();renderPager();renderBody()}
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 
@@ -547,23 +546,20 @@ function renderBody(){
   let h='<h2>Teman · topp '+D.themes.length+' · '+m+'</h2><div class="cards">';
   D.themes.forEach(t=>{h+=themeCard(t,th,wt)});
   $('#themes').innerHTML=h+'</div>';
-  const list=D.stocks.map(s=>({s:s,n:passN(s.per,th)})).filter(x=>x.n>=D.min_pass).sort((a,b)=>b.n-a.n||(b.s.score-a.s.score)).slice(0,D.top_stocks);
-  h='<h2>Aktier · klarar minst '+D.min_pass+' av 3 gränser · '+m+'</h2>';
-  if(!list.length){h+='<div class="card empty">Inga aktier klarar gränserna i det här läget. Bläddra till nästa sida för fler alternativ.</div>'}
-  else{
-    h+='<button class="btn" onclick="copyList()">Kopiera tickers för research i chatten</button><div class="wrap tbl"><table><tr><th>#</th><th class="l">Aktie</th><th class="l">Tema</th><th>1M</th><th>3M</th><th>6M</th><th>Klarar</th><th>Från 52v-high</th><th>Upp/ned-vol</th><th>RS</th><th>C</th><th>N</th><th>S</th><th>L</th><th>I</th><th>60d</th></tr>';
-    list.forEach((x,i)=>{h+=stockRow(x.s,th,i)});
-    h+='</table></div><div class="mob">';
-    list.forEach((x,i)=>{h+=stockCard(x.s,th,i)});
-    h+='</div><div class="fn2">N 🟢 = högst 10 % under 52-veckorshögsta · S 🟢 = volym på uppdagar minst 1,2× volym på nerdagar (20 dagar) · L 🟢 = RS minst 80 (procentrank mot dina övriga bolag) och slår SPY på 3M · RS = rangordning 0–99 av poängen. C och I är alltid 🟡: Yahoos siffror är en grov indikation. A utelämnas, eftersom skriptet inte har tillförlitliga flerårsdata. A, C och I verifieras i chatten: kopiera tickers och skriv GO.</div>';
-  }
-  $('#stocks').innerHTML=h;
-  window._list=list.map(x=>x.s.t);
+  renderTeaser();
 }
-function copyList(){
-  const txt='GO\n'+(window._list||[]).join(', ');
-  try{navigator.clipboard.writeText(txt).then(()=>{alert('Kopierat: '+txt.replace('\n',' '))},()=>{prompt('Kopiera:',txt)})}catch(e){prompt('Kopiera:',txt)}
+let TOP=null,TOPERR=false;
+function renderTeaser(){
+  const m=MODES[mode];
+  let h='<h2>CANSLIM · topp 5 aktier · '+m+'</h2><div class="card">';
+  if(TOP){const l=(TOP.top[m]||[]);
+    if(!l.length)h+='<div class="sm">Ingen aktie klarar alla filter i det här läget.</div>';
+    l.forEach((x,i)=>{h+='<div class="row" style="grid-template-columns:24px 1fr auto"><span class="sm">'+(i+1)+'</span><span>'+tk(x.t)+' <span class="sm">'+esc(x.n)+' · '+esc(x.gl)+'</span></span><span class="sm">RS '+x.rs+'</span></div>'});
+    h+='<div class="sm" style="margin-top:8px">Uppdaterad '+esc(TOP.date)+'</div>'}
+  else h+='<div class="sm">'+(TOPERR?'Listan är inte skapad ännu.':'Hämtar…')+'</div>';
+  $('#stocks').innerHTML=h+'<div style="margin-top:8px"><a href="canslim.html" style="color:#7fb6ee">Öppna hela CANSLIM-screenern →</a></div></div>';
 }
+fetch('canslim_top.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{TOP=j;renderTeaser()}).catch(()=>{TOPERR=true;renderTeaser()});
 renderStatic();renderPager();renderBody();
 </script></body></html>
 """
