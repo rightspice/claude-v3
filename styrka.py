@@ -32,6 +32,8 @@ SEC_TERMS = ["cybersecurity", "cyber security", "cyber risk", "cyber threat", "c
 def classify(desc, industry):
     full = (desc or "").lower()
     d = full[:450]
+    if "quantum comput" in full:
+        return "Quantum"
     if industry in SEC_IND:
         n = sum(term in full for term in SEC_TERMS)
         if n >= 3 or (n >= 1 and ("cybersecurity" in d or "identity security" in d)):
