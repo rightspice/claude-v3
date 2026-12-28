@@ -447,7 +447,7 @@ body{font-size:13px}h1{font-size:20px}header{padding:10px 0 4px}h2{margin:16px 0
 
 TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Temarankning v3</title><style>__CSS__</style></head><body>
-<nav class="tabs"><a class="on" href="index.html">Marknad &amp; teman</a><a href="canslim.html">CANSLIM</a></nav>
+<nav class="tabs"><a href="index.html">Styrka</a><a class="on" href="marknad.html">Marknad</a><a href="canslim.html">CANSLIM</a></nav>
 <header><div class="sm">TEMARANKNING · VERSION 3</div><h1>Var finns styrkan just nu?</h1><div class="sm" id="meta"></div><div id="pre"></div></header>
 <div class="pager" id="pager"></div>
 <section id="market"></section><section id="sectors"></section><section id="themes"></section><section id="radar"></section><section id="stocks"></section><section id="comeback"></section><section id="small"></section><section id="missing"></section>

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 import edgar_parse as ep
+import styrka
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DEMO = "--demo" in sys.argv
@@ -126,6 +127,7 @@ def parse_dir(text, kind):
 def load_universe(extra):
     if DEMO:
         rng = np.random.default_rng(11)
+        extra = [t for ts in CFG["themes"].values() for t in ts]
         u = {t: {"name": t + " Inc.", "ex": "NASDAQ"} for t in extra}
         for i in range(520):
             u[f"D{i:03d}"] = {"name": f"Demo {i} Corp", "ex": "NYSE" if i % 2 else "NASDAQ"}
@@ -414,7 +416,7 @@ def main():
     ny = now.astimezone(ZoneInfo("America/New_York"))
     prelim = ny.weekday() < 5 and (9, 30) <= (ny.hour, ny.minute) < (16, 0)
     groups = load_json("groups.json", None, DOCS)
-    all_theme_t = sorted({t for ts in CFG["themes"].values() for t in ts})
+    all_theme_t = []
 
     uni = load_universe(all_theme_t)
     tickers = sorted(uni)
@@ -530,7 +532,7 @@ def main():
     print(f"Pool (klarar minst en prisscan med BEAR-gränser): {len(pool)}")
 
     # ----- grupper -----
-    top_themes = (groups or {}).get("top_themes", [])
+    top_themes = []  # inga handgjorda aktielistor i urvalet
     theme_of = {}
     for th_ in top_themes:
         for t in th_["members"]:
@@ -561,11 +563,13 @@ def main():
             U[t]["gl"], U[t]["gr"] = (sec or "?"), None
         U[t]["ok"], U[t]["routes"], U[t]["th"] = bool(routes), routes, theme_of.get(t, "")
         U[t]["rise"] = [] if routes else [d[e] for e, d in ((se, SECTORS), (ie, RADAR)) if e in rising]
-        own = [n for n, ts in CFG["themes"].items() if t in ts]
+        own = []
         U[t]["tag"], U[t]["own"] = (", ".join(own[:2]) if own else (ind or "")), bool(own)
 
     # ----- fundamentaldata (EDGAR) bara for pool-aktier i ledande grupper -----
-    need_f = [t for t in pool if U[t]["ok"] or U[t]["rise"]]
+    bull = MODES["BULL"]
+    strong = [t for t in pool if any(U[t]["b"][j] and U[t]["p"][j] is not None and U[t]["p"][j] >= bull[k] for j, k in enumerate(KEYS))]
+    need_f = strong + [t for t in pool if (U[t]["ok"] or U[t]["rise"]) and t not in set(strong)]
     fcache, pending, f_warn = get_fundamentals(need_f, today_d)
 
     # ----- bygg aktieposter -----
@@ -695,6 +699,8 @@ def main():
     page = TEMPLATE.replace("__CSS__", CSS + CSS2).replace("__DATA__", blob)
     with open(os.path.join(DOCS, "canslim.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    styrka.build(DOCS, data["date"], prelim, today, strong, U, meta, uni, fcache, lambda q: approved(q, QMIN), bull,
+                 today_d, DEMO, CSS + CSS2, np.busday_count)
     print(f"Klar. Aktier med fullständiga data: {len(stocks)} · saknar data: {len(nodata_f)}")
     for m in MODE_NAMES:
         print(m, "topp 5:", ", ".join(tops[m][:5]) or "–")
@@ -721,7 +727,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 
 TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CANSLIM-screener</title><style>__CSS__</style></head><body>
-<nav class="tabs"><a href="index.html">Marknad &amp; teman</a><a class="on" href="canslim.html">CANSLIM</a></nav>
+<nav class="tabs"><a href="index.html">Styrka</a><a href="marknad.html">Marknad</a><a class="on" href="canslim.html">CANSLIM</a></nav>
 <header><div class="sm">CANSLIM-SCREENER · VERSION 4</div><h1>De starkaste aktierna just nu</h1><div class="sm" id="meta"></div><div id="pre"></div></header>
 <div class="pager" id="pager"></div>
 <div id="warn"></div><section id="top5"></section><section id="top20"></section><section id="rise"></section><section id="news"></section><section id="check"></section><section id="foot"></section>
@@ -858,7 +864,7 @@ function renderStatic(){
   $('#meta').textContent='Uppdaterad '+D.date+' · '+D.n_cols+' aktier skannade (NYSE + Nasdaq) · '+D.n_pool+' klarar minst en prisscan med BEAR-gränser · kurser: Yahoo, bokslut: SEC EDGAR';
   $('#pre').innerHTML=D.prelim?'<span class="pre">Preliminärt: USA-börsen var öppen, dagens kurs är inte slutkurs</span>':'';
   let w='';
-  if(!D.have_groups)w+='<div class="card empty">Gruppfiltret saknar temadata (docs/groups.json hittades inte). Sektor och bransch används ändå.</div>';
+  if(false)w+='<div class="card empty">Gruppfiltret saknar temadata (docs/groups.json hittades inte). Sektor och bransch används ändå.</div>';
   if(D.warn)w+='<div class="card empty">'+esc(D.warn)+'</div>';
   if(D.meta_missing>0)w+='<div class="card empty">Yahoo gav inget svar för '+D.meta_missing+' bolag den här gången. De kan saknas tills nästa körning.</div>';
   if(D.pending>0)w+='<div class="card empty">'+D.pending+' bolag väntar på första hämtningen av bokslut från SEC. De kommer med de närmaste dagarna.</div>';
@@ -866,7 +872,7 @@ function renderStatic(){
   $('#check').innerHTML='<details class="ck"><summary>Kolla ticker</summary><div style="margin-top:8px"><input id="cki" placeholder="t.ex. NVDA" oninput="diag(this.value)"></div><div id="ckout" class="sm" style="font-size:13px"></div></details>';
   let f='<details><summary>Bolag utan kvartalsdata ('+D.nodata.length+')</summary><div class="sm" style="margin:8px 0">Klarar prisgränserna och gruppfiltret men har ingen användbar kvartalsdata, och kan därför inte bedömas. Utländska bolag (20-F) är vanligast.</div>'+D.nodata.map(x=>'<span class="tag" title="'+esc(x.why)+'">'+esc(x.t)+'</span>').join('')+'</details>';
   f+='<details><summary>Så läser du sidan</summary><div class="sm" style="margin-top:8px;font-size:12px;line-height:1.6">'+
-   '<b>Urval:</b> aktier på NYSE och Nasdaq som klarar minst en av dina tre prisscanner (1M, 3M, 6M), är i en ledande sektor, bransch eller tema (topp 5), har RS minst '+D.rsmin+', har de tre senaste kvartalen godkända (EPS och sales minst '+qmin+' % mot samma kvartal året innan) och, i BEAR, slår marknaden på 3M. Från förlust till vinst räknas som godkänt, och procenten är då räknad mot förlustens storlek. Minskad förlust visas med grön siffra i grå ruta och är inte godkänd.<br>'+
+   '<b>Urval:</b> aktier på NYSE och Nasdaq som klarar minst en av dina tre prisscanner (1M, 3M, 6M), är i en ledande sektor eller bransch (topp 5), har RS minst '+D.rsmin+', har de tre senaste kvartalen godkända (EPS och sales minst '+qmin+' % mot samma kvartal året innan) och, i BEAR, slår marknaden på 3M. Från förlust till vinst räknas som godkänt, och procenten är då räknad mot förlustens storlek. Minskad förlust visas med grön siffra i grå ruta och är inte godkänd.<br>'+
    '<b>C</b> = senaste kvartalet. <b>A</b> = raden "År" visar EPS-tillväxt de tre senaste räkenskapsåren (senaste till höger). Grön A-ruta = alla tre minst 25 % och ROE minst 17 %, gul = senaste året eller ROE klarar sin gräns. Äldre år kan bli fel vid aktiesplit. <b>N</b> = ej mätt (kräver läsning av nyheter). <b>S</b> = upp/ned-volym över 20 dagar minst 1,2 och ingen utspädning över 10 %. <b>L</b> = RS, grön ≥ 80. <b>I</b> = institutionellt ägande från Yahoo, ungefärlig uppgift.<br>'+
    '<b>RS</b> = 40 % senaste kvartalet + 20 % vardera av de tre föregående, rangordnat 1–99 mot hela universumet. Det är en IBD-lik uträkning och inte IBD:s egen.<br>'+
    '<b>Fördröjning:</b> bokslutssiffrorna kommer från SEC:s databas och dyker upp när bolaget lämnat in sin kvartalsrapport (10-Q/10-K), ofta några dagar efter pressmeddelandet. EPS är GAAP och inte justerad vinst, så siffrorna kan avvika från TradingView och från bolagets egna rubrikvinst. Q4 räknas som helår minus nio månader.<br>'+
