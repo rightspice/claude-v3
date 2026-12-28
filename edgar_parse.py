@@ -2,6 +2,9 @@
 import datetime as dt
 
 EPS_CONCEPTS = ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"]
+# Vissa bolag (t.ex. BlackBerry fran 2026) rapporterar bara EPS for kvarvarande verksamhet.
+EPS_CONT_CONCEPTS = ["IncomeLossFromContinuingOperationsPerDilutedShare", "IncomeLossFromContinuingOperationsPerBasicAndDilutedShare",
+                     "IncomeLossFromContinuingOperationsPerBasicShare"]
 REV_CONCEPTS = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet",
                 "SalesRevenueGoodsNet", "SalesRevenueServicesNet"]
@@ -90,6 +93,16 @@ def _series(facts, concepts, unit):
     return qs_all, ann_all
 
 
+def _eps_series(facts):
+    """Vanlig EPS. Har bolaget slutat rapportera den anvands EPS for kvarvarande verksamhet, i forsta hand for bada aren,
+    sa att samma matt jamfors med sig sjalvt."""
+    eps, ann = _series(facts, EPS_CONCEPTS, "USD/shares")
+    cont, cont_a = _series(facts, EPS_CONT_CONCEPTS, "USD/shares")
+    if cont and (not eps or max(cont) > max(eps)):
+        return {**eps, **cont}, {**ann, **cont_a}
+    return eps, ann
+
+
 def _prior(qs, end):
     best = None
     for k in qs:
@@ -145,7 +158,7 @@ def summarize(facts, today=None, n_quarters=5):
         return {"status": "nodata", "why": "SEC saknar data för bolaget"}
     if "us-gaap" not in facts["facts"]:
         return {"status": "nodata", "why": "Inga US GAAP-data (troligen utländskt bolag, 20-F/IFRS)"}
-    eps, eps_a = _series(facts, EPS_CONCEPTS, "USD/shares")
+    eps, eps_a = _eps_series(facts)
     rev, _ = _series(facts, REV_CONCEPTS, "USD")
     if not eps:
         return {"status": "nodata", "why": "Inga kvartalsvisa EPS-data hittades"}
@@ -190,3 +203,34 @@ def summarize(facts, today=None, n_quarters=5):
         est_next = (_d(eps[p[0]][1]) + dt.timedelta(days=364)).isoformat() if eps[p[0]][1] else None
     return {"status": "ok", "v": 3, "roe_info": roe_info, "years": _annual(eps_a), "q": quarters, "roe": roe, "dil": dil, "est_next": est_next,
             "latest_end": ends[0].isoformat(), "asof": today.isoformat()}
+
+
+def _shares(q):
+    e, n = q.get("eps"), q.get("ni")
+    return n / e if e and n and n / e > 0 else None
+
+
+def summarize_yahoo(raw, today=None, n_quarters=5):
+    """Reserv nar SEC saknar kvartalsdata (oftast utlandska bolag som lamnar 6-K).
+    raw = {slutdatum: {"eps", "rev", "ni"}} fran Yahoo. Yahoo har ofta bara fem kvartal, da finns tillvaxt bara for det senaste.
+    Kvartal utan jamforelse far None. Returnerar None om datan inte gar att anvanda."""
+    today = today or dt.date.today()
+    qs = {_d(k): v for k, v in raw.items() if v.get("eps") is not None}
+    if not qs:
+        return None
+    ends = sorted(qs, reverse=True)
+    if (today - ends[0]).days > 200:
+        return None
+    quarters = []
+    for end in ends[:n_quarters]:
+        cur, p = qs[end], _prior(qs, end)
+        old = qs[p] if p else {}
+        eg, turn, loss = _growth(cur["eps"], old.get("eps"))
+        a, b = _shares(cur), _shares(old)
+        if p and (a is None or b is None or not 1 / 3 <= a / b <= 3):
+            eg, turn = None, False  # EPS och vinst gar inte ihop mellan aren (valuta, split eller sammanslagning)
+        rg = _growth(cur.get("rev"), old.get("rev"))[0]
+        quarters.append({"e": end.strftime("%Y-%m"), "end": end.isoformat(), "eg": eg, "rg": rg,
+                         "t": 1 if turn else 0, "l": 1 if cur["eps"] <= 0 else 0, "filed": ""})
+    return {"status": "ok", "v": 3, "src": "yahoo", "roe_info": None, "years": [], "q": quarters, "roe": None, "dil": None,
+            "est_next": None, "latest_end": ends[0].isoformat(), "asof": today.isoformat()}
