@@ -1,0 +1,582 @@
+{
+ "AADX": {
+  "tema": "Aerospace & Defense",
+  "date": "2026-12-28"
+ },
+ "ACCV": {
+  "tema": "Space",
+  "date": "2026-12-28"
+ },
+ "ADEA": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "ADTN": {
+  "tema": "Communication Equipment",
+  "date": "2026-12-28"
+ },
+ "AGLT": {
+  "tema": "Robotics",
+  "date": "2026-12-28"
+ },
+ "AKAM": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "ALKS": {
+  "tema": "Drug Manufacturers - Specialty & Generic",
+  "date": "2026-12-28"
+ },
+ "ALM": {
+  "tema": "Other Industrial Metals & Mining",
+  "date": "2026-12-28"
+ },
+ "AMC": {
+  "tema": "Entertainment",
+  "date": "2026-12-28"
+ },
+ "AMPL": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "AMPX": {
+  "tema": "Defense & Drones",
+  "date": "2026-12-28"
+ },
+ "ANET": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "ANF": {
+  "tema": "Apparel Retail",
+  "date": "2026-12-28"
+ },
+ "AOMC": {
+  "tema": "Other Industrial Metals & Mining",
+  "date": "2026-12-28"
+ },
+ "APP": {
+  "tema": "Advertising Agencies",
+  "date": "2026-12-28"
+ },
+ "APPN": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "APPS": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "ATEN": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "ATER": {
+  "tema": "Furnishings, Fixtures & Appliances",
+  "date": "2026-12-28"
+ },
+ "ATRC": {
+  "tema": "Medical Instruments & Supplies",
+  "date": "2026-12-28"
+ },
+ "AVAV": {
+  "tema": "Aerospace & Defense",
+  "date": "2026-12-28"
+ },
+ "AVEX": {
+  "tema": "Defense & Drones",
+  "date": "2026-12-28"
+ },
+ "AVRX": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "AVZO": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "AXON": {
+  "tema": "Aerospace & Defense",
+  "date": "2026-12-28"
+ },
+ "AZTA": {
+  "tema": "Medical Instruments & Supplies",
+  "date": "2026-12-28"
+ },
+ "BB": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "BBNX": {
+  "tema": "Medical Devices",
+  "date": "2026-12-28"
+ },
+ "BE": {
+  "tema": "Electrical Equipment & Parts",
+  "date": "2026-12-28"
+ },
+ "BGIN": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "BLSH": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "BLZE": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "BRBR": {
+  "tema": "Packaged Foods",
+  "date": "2026-12-28"
+ },
+ "BRVE": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "CARL": {
+  "tema": "Health Information Services",
+  "date": "2026-12-28"
+ },
+ "CBRS": {
+  "tema": "Semiconductors",
+  "date": "2026-12-28"
+ },
+ "CDNA": {
+  "tema": "Diagnostics & Research",
+  "date": "2026-12-28"
+ },
+ "CHTR": {
+  "tema": "Telecom Services",
+  "date": "2026-12-28"
+ },
+ "CHWY": {
+  "tema": "Internet Retail",
+  "date": "2026-12-28"
+ },
+ "COHR": {
+  "tema": "Optical & Networking",
+  "date": "2026-12-28"
+ },
+ "CRCT": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "CRTO": {
+  "tema": "Advertising Agencies",
+  "date": "2026-12-28"
+ },
+ "CRWV": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "DCBO": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "DMRA": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "EFOR": {
+  "tema": "Information Technology Services",
+  "date": "2026-12-28"
+ },
+ "EOSE": {
+  "tema": "Electrical Equipment & Parts",
+  "date": "2026-12-28"
+ },
+ "EROC": {
+  "tema": "Specialty Industrial Machinery",
+  "date": "2026-12-28"
+ },
+ "ETON": {
+  "tema": "Drug Manufacturers - Specialty & Generic",
+  "date": "2026-12-28"
+ },
+ "EVLV": {
+  "tema": "Security & Protection Services",
+  "date": "2026-12-28"
+ },
+ "EXK": {
+  "tema": "Silver",
+  "date": "2026-12-28"
+ },
+ "EXTR": {
+  "tema": "Communication Equipment",
+  "date": "2026-12-28"
+ },
+ "FENC": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "FFIV": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "FIGS": {
+  "tema": "Apparel Manufacturing",
+  "date": "2026-12-28"
+ },
+ "FLNC": {
+  "tema": "Electrical Equipment & Parts",
+  "date": "2026-12-28"
+ },
+ "FRVO": {
+  "tema": "Utilities - Renewable",
+  "date": "2026-12-28"
+ },
+ "FSLY": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "FTNT": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "GRND": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "GRPN": {
+  "tema": "Internet Content & Information",
+  "date": "2026-12-28"
+ },
+ "GTN": {
+  "tema": "Broadcasting",
+  "date": "2026-12-28"
+ },
+ "HAWK": {
+  "tema": "Defense & Drones",
+  "date": "2026-12-28"
+ },
+ "HSAI": {
+  "tema": "Auto Parts",
+  "date": "2026-12-28"
+ },
+ "HYMC": {
+  "tema": "Gold",
+  "date": "2026-12-28"
+ },
+ "INFQ": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "INIO": {
+  "tema": "Specialty Industrial Machinery",
+  "date": "2026-12-28"
+ },
+ "IONQ": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "IQMX": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "IRD": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "IRLA": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "JLHL": {
+  "tema": "Building Products & Equipment",
+  "date": "2026-12-28"
+ },
+ "JMIA": {
+  "tema": "Internet Retail",
+  "date": "2026-12-28"
+ },
+ "KOD": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "KODK": {
+  "tema": "Specialty Business Services",
+  "date": "2026-12-28"
+ },
+ "KPLT": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "KRMN": {
+  "tema": "Defense & Drones",
+  "date": "2026-12-28"
+ },
+ "LAES": {
+  "tema": "Semiconductors",
+  "date": "2026-12-28"
+ },
+ "LFTO": {
+  "tema": "Advertising Agencies",
+  "date": "2026-12-28"
+ },
+ "LIFE": {
+  "tema": "Insurance Brokers",
+  "date": "2026-12-28"
+ },
+ "LSCC": {
+  "tema": "Semiconductors",
+  "date": "2026-12-28"
+ },
+ "LUMN": {
+  "tema": "Telecom Services",
+  "date": "2026-12-28"
+ },
+ "MAAS": {
+  "tema": "Information Technology Services",
+  "date": "2026-12-28"
+ },
+ "MGRT": {
+  "tema": "Information Technology Services",
+  "date": "2026-12-28"
+ },
+ "MOBI": {
+  "tema": "Medical Devices",
+  "date": "2026-12-28"
+ },
+ "MRNA": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "NAVN": {
+  "tema": "Fintech & Payments",
+  "date": "2026-12-28"
+ },
+ "NET": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "NTSK": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "NUAI": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "NXDR": {
+  "tema": "Internet Content & Information",
+  "date": "2026-12-28"
+ },
+ "ONDS": {
+  "tema": "Defense & Drones",
+  "date": "2026-12-28"
+ },
+ "P": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "PANW": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "PAYS": {
+  "tema": "Fintech & Payments",
+  "date": "2026-12-28"
+ },
+ "PEPG": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "PRCT": {
+  "tema": "Robotics",
+  "date": "2026-12-28"
+ },
+ "PSQL": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "PUBM": {
+  "tema": "Adtech & Digital Media",
+  "date": "2026-12-28"
+ },
+ "QBTS": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "QFIN": {
+  "tema": "Credit Services",
+  "date": "2026-12-28"
+ },
+ "QLYS": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "QMCO": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "QNT": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "RBLX": {
+  "tema": "Electronic Gaming & Multimedia",
+  "date": "2026-12-28"
+ },
+ "RCEL": {
+  "tema": "Medical Devices",
+  "date": "2026-12-28"
+ },
+ "RDWR": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "REPL": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "RGTI": {
+  "tema": "Quantum",
+  "date": "2026-12-28"
+ },
+ "RLAY": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "RMBS": {
+  "tema": "Semiconductors",
+  "date": "2026-12-28"
+ },
+ "RNG": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "RPD": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "RSKD": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "RZLV": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "S": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ },
+ "SAIL": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "SANA": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "SGHT": {
+  "tema": "Medical Devices",
+  "date": "2026-12-28"
+ },
+ "SHAZ": {
+  "tema": "Information Technology Services",
+  "date": "2026-12-28"
+ },
+ "SHOP": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "SKYD": {
+  "tema": "Entertainment",
+  "date": "2026-12-28"
+ },
+ "SLGL": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "SMMT": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "SWRD": {
+  "tema": "Credit Services",
+  "date": "2026-12-28"
+ },
+ "TENB": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "TGLS": {
+  "tema": "Building Materials",
+  "date": "2026-12-28"
+ },
+ "TLS": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "TMC": {
+  "tema": "Other Industrial Metals & Mining",
+  "date": "2026-12-28"
+ },
+ "TRAX": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "TXG": {
+  "tema": "Medical Devices",
+  "date": "2026-12-28"
+ },
+ "UPBD": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "UTI": {
+  "tema": "Education & Training Services",
+  "date": "2026-12-28"
+ },
+ "VCYT": {
+  "tema": "Diagnostics & Research",
+  "date": "2026-12-28"
+ },
+ "VIA": {
+  "tema": "Software - Application",
+  "date": "2026-12-28"
+ },
+ "VRDN": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "VSTM": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "WDC": {
+  "tema": "Computer Hardware",
+  "date": "2026-12-28"
+ },
+ "WING": {
+  "tema": "Restaurants",
+  "date": "2026-12-28"
+ },
+ "WOLF": {
+  "tema": "Semiconductors",
+  "date": "2026-12-28"
+ },
+ "XNCR": {
+  "tema": "Biotechnology",
+  "date": "2026-12-28"
+ },
+ "XNDU": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-28"
+ },
+ "XTND": {
+  "tema": "Robotics",
+  "date": "2026-12-28"
+ },
+ "ZIP": {
+  "tema": "Internet Content & Information",
+  "date": "2026-12-28"
+ },
+ "ZS": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-28"
+ }
+}
