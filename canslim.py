@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 import edgar_parse as ep
+import sammanslagning
 import styrka
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -729,8 +730,9 @@ def main():
     page = TEMPLATE.replace("__CSS__", CSS + CSS2).replace("__DATA__", blob)
     with open(os.path.join(DOCS, "canslim.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    merged, unchecked = ({}, []) if DEMO else sammanslagning.find(strong, Edgar(SEC_UA) if "@" in SEC_UA else None, today_d)
     styrka.build(DOCS, data["date"], prelim, today, strong, U, meta, uni, fcache, lambda q: approved(q, QMIN), bull,
-                 today_d, DEMO, CSS + CSS2, np.busday_count)
+                 today_d, DEMO, CSS + CSS2, np.busday_count, merged, unchecked)
     print(f"Klar. Aktier med fullständiga data: {len(stocks)} · saknar data: {len(nodata_f)}")
     for m in MODE_NAMES:
         print(m, "topp 5:", ", ".join(tops[m][:5]) or "–")
