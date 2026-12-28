@@ -574,5 +574,17 @@
  "ZS": {
   "tema": "Cybersecurity",
   "date": "2026-12-28"
+ },
+ "CHA": {
+  "tema": "Restaurants",
+  "date": "2026-12-29"
+ },
+ "NLST": {
+  "tema": "Electronics & Computer Distribution",
+  "date": "2026-12-29"
+ },
+ "XNDU": {
+  "tema": "Quantum",
+  "date": "2026-12-29"
  }
 }

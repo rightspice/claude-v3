@@ -1,5 +1,5 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "suggest": 1,
  "m_text": "🟡 Svag marknad",
  "top_themes": [
@@ -9,11 +9,20 @@
     "S",
     "TENB",
     "ZS",
-    "PANW",
     "RBRK",
+    "PANW",
     "OKTA",
     "FTNT",
     "CRWD"
+   ]
+  },
+  {
+   "name": "Tankers / Shipping",
+   "members": [
+    "CMBT",
+    "INSW",
+    "EDRY",
+    "STNG"
    ]
   },
   {
@@ -27,15 +36,6 @@
    ]
   },
   {
-   "name": "Tankers / Shipping",
-   "members": [
-    "CMBT",
-    "INSW",
-    "EDRY",
-    "STNG"
-   ]
-  },
-  {
    "name": "AI Servers",
    "members": [
     "HPE",
@@ -46,13 +46,11 @@
    ]
   },
   {
-   "name": "Space / Defense",
+   "name": "AI / Defense hardware",
    "members": [
-    "ARXS",
-    "KRMN",
-    "RKLB",
-    "ONDS",
-    "RDW"
+    "MTRN",
+    "AEIS",
+    "TTMI"
    ]
   }
  ]

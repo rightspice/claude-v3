@@ -1,7 +1,7 @@
-📊 Temarankning v3 2026-12-28
+📊 Temarankning v3 2026-12-29
 🟡 Svag marknad · föreslaget läge: BEAR
 
-Sektorer: Communication Services, Health Care, Real Estate ▲1, Energy ▼1, Consumer Staples
-Teman: Cybersecurity, AI Software ▲1, Tankers / Shipping ▼1, AI Servers, Space / Defense
-Aktier (BEAR): S, TENB, ZS, HNGE, PANW
-Comeback: Space / Defense, AI Servers, ARQQ, EROC, CRWV, ONDS
+Sektorer: Communication Services, Health Care, Energy ▲1, Real Estate ▼1, Consumer Staples
+Teman: Cybersecurity, Tankers / Shipping ▲1, AI Software ▼1, AI Servers, AI / Defense hardware ▲2
+Aktier (BEAR): S, TENB, ZS, RBRK, HNGE
+Comeback: Rare Earths / Critical Minerals, AI Servers, UAMY, CRWV, ONDS, MP
