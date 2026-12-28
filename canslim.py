@@ -290,6 +290,31 @@ class Edgar:
         return self.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")
 
 
+NODATA_V = 2  # hoj nar tolkningen blir battre, sa provas alla "Hittar ej" om direkt
+
+
+def yahoo_quarters(t, saved):
+    """Kvartal fran Yahoo, sammanslagna med tidigare sparade (Yahoo visar bara de senaste)."""
+    import yfinance as yf
+    out = dict(saved or {})
+    try:
+        df = yf.Ticker(t).quarterly_income_stmt
+        if df is None:
+            return out
+        for col in df.columns:
+            def val(*names):
+                for n in names:
+                    if n in df.index and pd.notna(df.at[n, col]):
+                        return float(df.at[n, col])
+                return None
+            q = {"eps": val("Diluted EPS", "Basic EPS"), "rev": val("Total Revenue"), "ni": val("Net Income")}
+            if q["eps"] is not None:
+                out[col.date().isoformat()] = q
+    except Exception as e:
+        print(f"  Yahoo-kvartal {t}: {str(e)[:80]}")
+    return dict(sorted(out.items())[-12:])
+
+
 def needs_refresh(c, today):
     if not c:
         return True
@@ -297,7 +322,7 @@ def needs_refresh(c, today):
     if c.get("status") == "ok" and c.get("v") != 3:
         return True
     if c.get("status") != "ok":
-        return age >= 30
+        return c.get("nv") != NODATA_V or age >= 7
     if age >= 45:
         return True
     exp = dt.date.fromisoformat(c["latest_end"]) + dt.timedelta(days=91)
@@ -343,6 +368,7 @@ def get_fundamentals(tickers, today_d):
     cmap = ed.cik_map()
     if not cmap:
         return cache, len(tickers), "Kunde inte hämta SEC:s tickerlista"
+    yq = load_json("yahoo_kvartal.json", {})
     todo = [t for t in tickers if needs_refresh(cache.get(t), today_d)]
     todo.sort(key=lambda t: (t in cache, cache.get(t, {}).get("asof", "")))
     print(f"  EDGAR: {len(todo)} bolag att hämta/uppdatera (max {MAX_EDGAR})")
@@ -352,20 +378,24 @@ def get_fundamentals(tickers, today_d):
         if n >= MAX_EDGAR or time.time() - t0 > 45 * 60:
             break
         cik = cmap.get(t.upper())
-        if not cik:
-            cache[t] = {"status": "nodata", "why": "Hittar inte bolaget hos SEC (ofta utländskt bolag)", "asof": today_d.isoformat()}
-            continue
         try:
-            js = ed.facts(cik)
-            res = ep.summarize(js, today_d) if js else {"status": "nodata", "why": "SEC svarade inte"}
+            js = ed.facts(cik) if cik else None
+            res = ep.summarize(js, today_d) if js else {"status": "nodata", "why": "SEC svarade inte" if cik else "Hittar inte bolaget hos SEC (ofta utländskt bolag)"}
         except Exception as e:
             res = {"status": "nodata", "why": "Tolkningsfel: " + str(e)[:60]}
+        old = cache.get(t) or {}
+        if res.get("status") == "nodata":
+            if old.get("status") == "ok" and old.get("src") != "yahoo" and (today_d - dt.date.fromisoformat(old["latest_end"])).days <= 200:
+                continue  # behall gammal bra SEC-data vid tillfalligt fel
+            yq[t] = yahoo_quarters(t, yq.get(t))
+            res = ep.summarize_yahoo(yq[t], today_d) or res
+        if res.get("status") == "nodata":
+            res["nv"] = NODATA_V
         res["asof"] = today_d.isoformat()
-        if res.get("status") == "nodata" and t in cache and cache[t].get("status") == "ok":
-            continue  # behall gammal bra data vid tillfalligt fel
         cache[t] = res
         n += 1
     save_json("edgar_cache_v4.json", cache)
+    save_json("yahoo_kvartal.json", yq)
     pending = len([t for t in tickers if t not in cache])
     return cache, pending, ""
 
@@ -861,7 +891,7 @@ function diag(t){
   }
   out.innerHTML='<ul>'+L.join('')+'</ul>'}
 function renderStatic(){
-  $('#meta').textContent='Uppdaterad '+D.date+' · '+D.n_cols+' aktier skannade (NYSE + Nasdaq) · '+D.n_pool+' klarar minst en prisscan med BEAR-gränser · kurser: Yahoo, bokslut: SEC EDGAR';
+  $('#meta').textContent='Uppdaterad '+D.date+' · '+D.n_cols+' aktier skannade (NYSE + Nasdaq) · '+D.n_pool+' klarar minst en prisscan med BEAR-gränser · kurser: Yahoo, bokslut: SEC EDGAR, annars Yahoo';
   $('#pre').innerHTML=D.prelim?'<span class="pre">Preliminärt: USA-börsen var öppen, dagens kurs är inte slutkurs</span>':'';
   let w='';
   if(false)w+='<div class="card empty">Gruppfiltret saknar temadata (docs/groups.json hittades inte). Sektor och bransch används ändå.</div>';
@@ -875,7 +905,7 @@ function renderStatic(){
    '<b>Urval:</b> aktier på NYSE och Nasdaq som klarar minst en av dina tre prisscanner (1M, 3M, 6M), är i en ledande sektor eller bransch (topp 5), har RS minst '+D.rsmin+', har de tre senaste kvartalen godkända (EPS och sales minst '+qmin+' % mot samma kvartal året innan) och, i BEAR, slår marknaden på 3M. Från förlust till vinst räknas som godkänt, och procenten är då räknad mot förlustens storlek. Minskad förlust visas med grön siffra i grå ruta och är inte godkänd.<br>'+
    '<b>C</b> = senaste kvartalet. <b>A</b> = raden "År" visar EPS-tillväxt de tre senaste räkenskapsåren (senaste till höger). Grön A-ruta = alla tre minst 25 % och ROE minst 17 %, gul = senaste året eller ROE klarar sin gräns. Äldre år kan bli fel vid aktiesplit. <b>N</b> = ej mätt (kräver läsning av nyheter). <b>S</b> = upp/ned-volym över 20 dagar minst 1,2 och ingen utspädning över 10 %. <b>L</b> = RS, grön ≥ 80. <b>I</b> = institutionellt ägande från Yahoo, ungefärlig uppgift.<br>'+
    '<b>RS</b> = 40 % senaste kvartalet + 20 % vardera av de tre föregående, rangordnat 1–99 mot hela universumet. Det är en IBD-lik uträkning och inte IBD:s egen.<br>'+
-   '<b>Fördröjning:</b> bokslutssiffrorna kommer från SEC:s databas och dyker upp när bolaget lämnat in sin kvartalsrapport (10-Q/10-K), ofta några dagar efter pressmeddelandet. EPS är GAAP och inte justerad vinst, så siffrorna kan avvika från TradingView och från bolagets egna rubrikvinst. Q4 räknas som helår minus nio månader.<br>'+
+   '<b>Fördröjning:</b> bokslutssiffrorna kommer från SEC:s databas och dyker upp när bolaget lämnat in sin kvartalsrapport (10-Q/10-K), ofta några dagar efter pressmeddelandet. Saknar SEC kvartalsdata används Yahoo, där bara det senaste kvartalet brukar gå att jämföra. EPS är GAAP och inte justerad vinst, så siffrorna kan avvika från TradingView och från bolagets egna rubrikvinst. Q4 räknas som helår minus nio månader.<br>'+
    '<b>Rapport om N börsdagar:</b> från Yahoos kalender. "ca" betyder uppskattad från fjolårets datum.</div></details>';
   $('#foot').innerHTML=f;
 }
