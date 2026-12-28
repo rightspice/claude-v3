@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-28",
  "suggest": 1,
  "m_text": "🟡 Svag marknad",
  "top_themes": [
@@ -7,22 +7,13 @@
    "name": "Cybersecurity",
    "members": [
     "S",
-    "ZS",
     "TENB",
-    "RBRK",
+    "ZS",
     "PANW",
+    "RBRK",
     "OKTA",
     "FTNT",
     "CRWD"
-   ]
-  },
-  {
-   "name": "Tankers / Shipping",
-   "members": [
-    "CMBT",
-    "EDRY",
-    "INSW",
-    "STNG"
    ]
   },
   {
@@ -33,6 +24,15 @@
     "FROG",
     "MSFT",
     "DDOG"
+   ]
+  },
+  {
+   "name": "Tankers / Shipping",
+   "members": [
+    "CMBT",
+    "INSW",
+    "EDRY",
+    "STNG"
    ]
   },
   {
