@@ -23,15 +23,26 @@ KEYWORDS = {
     "Robotics": ["robotic"],
     "Crypto": ["digital asset treasury", "crypto treasury"],
 }
+SEC_IND = {"Software - Infrastructure", "Software - Application", "Information Technology Services", "Communication Equipment"}
+SEC_TERMS = ["cybersecurity", "cyber security", "cyber risk", "cyber threat", "cyber exposure", "identity security", "identity and access",
+             "cloud security", "network security", "data security", "endpoint", "zero trust", "threat detection", "threat intelligence",
+             "vulnerability", "firewall", "ddos", "security platform", "security solutions", "security software", "secure access", "malware"]
+
+
 def classify(desc, industry):
-    d = (desc or "").lower()[:450]
+    full = (desc or "").lower()
+    d = full[:450]
+    if industry in SEC_IND:
+        n = sum(term in full for term in SEC_TERMS)
+        if n >= 3 or (n >= 1 and ("cybersecurity" in d or "identity security" in d)):
+            return "Cybersecurity"
     hits = [th for th, words in KEYWORDS.items() if any(w in d for w in words)]
     return hits[0] if len(hits) == 1 else (industry or None)
 
 
 def place(tickers, meta, demo, today):
     """ticker -> (tema, 'ord'|'bransch'|''). Sparas, sa att en aktie inte byter tema mellan dagarna."""
-    path = os.path.join(ROOT, "teman_v2.json")
+    path = os.path.join(ROOT, "teman_v3.json")
     try:
         with open(path, encoding="utf-8") as f:
             auto = json.load(f)
