@@ -120,6 +120,24 @@ def _annual(ann, n=3):
     return out
 
 
+def _at(facts, concepts, end):
+    """Balanspost per bokslutsdag. Senast inlamnade, men varden som ar under 1 % av det storsta sorteras bort (skalfel)."""
+    for c in concepts:
+        xs = []
+        for x in _entries(facts, c, "USD"):
+            if "end" in x and x.get("val") is not None:
+                try:
+                    if abs((_d(x["end"]) - end).days) <= 7:
+                        xs.append(x)
+                except ValueError:
+                    pass
+        if xs:
+            big = max(abs(x["val"]) for x in xs)
+            xs = [x for x in xs if abs(x["val"]) >= 0.01 * big]
+            return sorted(xs, key=lambda x: x.get("filed", ""))[-1]["val"]
+    return None
+
+
 def summarize(facts, today=None, n_quarters=5):
     """facts = companyfacts-JSON. Returnerar dict eller {"status": "nodata", "why": ...}."""
     today = today or dt.date.today()
@@ -152,31 +170,23 @@ def summarize(facts, today=None, n_quarters=5):
         if p and sh[p][0]:
             dil = round((sh[ends[0]][0] / sh[p][0] - 1) * 100, 1)
     # ROE: senaste helar
-    roe = None
+    roe, roe_info = None, None
     ni_q, ni_a = _series(facts, NI_CONCEPTS, "USD")
     if ni_a:
         s, e = max(ni_a, key=lambda k: k[1])
-        eq = {}
-        for c in EQ_CONCEPTS:
-            for x in _entries(facts, c, "USD"):
-                if "end" in x:
-                    try:
-                        eq.setdefault(_d(x["end"]), []).append(x)
-                    except ValueError:
-                        pass
-            if eq:
-                break
-        cand = [k for k in eq if abs((k - e).days) <= 7]
-        if cand:
-            xs = sorted(eq[cand[0]], key=lambda x: x.get("filed", ""))
-            equity = xs[-1]["val"]
-            if equity and equity > 0:
-                roe = round(ni_a[(s, e)][0] / equity * 100, 1)
+        equity = _at(facts, EQ_CONCEPTS, e)
+        assets = _at(facts, ["Assets"], e)
+        if equity and equity > 0:
+            val = ni_a[(s, e)][0] / equity * 100
+            # orimligt litet eget kapital mot tillgangarna = troligen skalfel i SEC-datan
+            if not (abs(val) > 500 and assets and equity < 0.005 * assets):
+                roe = round(val, 1)
+                roe_info = {"y": e.year, "ni": ni_a[(s, e)][0], "eq": equity}
     # nasta rapport (grov uppskattning): fjolarets motsvarande inlamningsdatum
     est_next = None
     tgt = ends[0] + dt.timedelta(days=91)
     p = [k for k in eps if abs((tgt - k).days - 364) <= 15]
     if p:
         est_next = (_d(eps[p[0]][1]) + dt.timedelta(days=364)).isoformat() if eps[p[0]][1] else None
-    return {"status": "ok", "v": 2, "years": _annual(eps_a), "q": quarters, "roe": roe, "dil": dil, "est_next": est_next,
+    return {"status": "ok", "v": 3, "roe_info": roe_info, "years": _annual(eps_a), "q": quarters, "roe": roe, "dil": dil, "est_next": est_next,
             "latest_end": ends[0].isoformat(), "asof": today.isoformat()}

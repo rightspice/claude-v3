@@ -53,18 +53,19 @@ CS = CFG.get("canslim", {})
 QMIN = CS.get("quarter_min", 25)
 TOP_GROUPS = CS.get("top_groups", 5)
 RS_MIN = CS.get("rs_min", 80)
+RISE_MAX = CS.get("rise_max_rank", 12)
+RISE_STEP = CS.get("rise_min_step", 3)
 MAX_EDGAR = CS.get("max_edgar_per_run", 1200)
 SEC_UA = os.environ.get("SEC_USER_AGENT", "").strip()
-PERIOD = {"1M": 21, "3M": 63, "6M": 126}
+MONTHS = {"1M": 1, "3M": 3, "6M": 6}
 KEYS = ("1M", "3M", "6M")
 
 # Prisscanner, efter dina TradingView-skarmbilder. Perf-granserna kommer fran MODES (BULL/BEAR).
 SCANS = {
-    "1M": {"dvol": 4e6, "adr": (4, 30), "mcap": (5e8, 1e12), "vol10": 1e6},
-    "3M": {"dvol": 3e6, "adr": (4, 30), "mcap": (3e8, None), "vol10": None},
-    "6M": {"dvol": 3e6, "adr": (4, 30), "mcap": (1e9, None), "vol10": None},
+    "1M": {"px": 0, "dvol": 4e6, "adr": (4, 30), "mcap": (5e8, 1e12), "vol10": 1e6},
+    "3M": {"px": 4.0, "dvol": 3e6, "adr": (4, 30), "mcap": (3e8, None), "vol10": None},
+    "6M": {"px": 4.0, "dvol": 3e6, "adr": (4, 30), "mcap": (1e9, None), "vol10": None},
 }
-MIN_PRICE = 4.0
 
 SEC_MAP = {"Technology": "XLK", "Healthcare": "XLV", "Financial Services": "XLF", "Consumer Cyclical": "XLY",
            "Consumer Defensive": "XLP", "Communication Services": "XLC", "Energy": "XLE", "Utilities": "XLU",
@@ -76,20 +77,15 @@ IND_MAP = {
     "Security & Protection Services": "CIBR", "Biotechnology": "XBI",
     "Aerospace & Defense": "ITA", "Uranium": "URA", "Solar": "ICLN", "Utilities - Renewable": "ICLN",
     "Gold": "GDX", "Silver": "SIL", "Copper": "COPX", "Oil & Gas E&P": "XOP",
-    "Other Industrial Metals & Mining": "XME", "Other Precious Metals & Mining": "GDX", "Steel": "XME",
-    "Coking Coal": "XME", "Thermal Coal": "XME", "Aluminum": "XME", "Industrial Distribution": "PAVE",
+    "Other Industrial Metals & Mining": "XME", "Steel": "XME", "Coking Coal": "XME", "Aluminum": "XME",
     "Engineering & Construction": "PAVE", "Building Materials": "PAVE", "Infrastructure Operations": "PAVE",
-    "Internet Content & Information": "KWEB", "Internet Retail": "KWEB",
-    "Robotics": "BOTZ", "Specialty Industrial Machinery": "BOTZ", "Electronic Components": "AIQ",
-    "Information Technology Services": "AIQ", "Computer Hardware": "AIQ", "Communication Equipment": "SOXX",
-    "Capital Markets": "IBIT", "Auto Manufacturers": "LIT", "Electrical Equipment & Parts": "LIT",
 }
 TRAPS = {"TE": "T1 Energy (solar/batteri), inte TE Connectivity (TEL)", "VG": "Venture Global (LNG), inte Vonage",
          "QMCO": "Quantum Corp: datalagring, inte quantum computing", "QSI": "Quantum-Si: protein-sekvensering, inte quantum computing",
          "SPCX": "Behöver verifieras (SpaceX?)", "ARXS": "Arxis, Inc.: aerospace/defense, IPO apr 2026",
          "KRMN": "Karman Space & Defense", "NIQ": "NIQ Global Intelligence (NielsenIQ)", "DD": "DuPont, inte DDD (3D Systems)"}
 TRAPS.update(CFG.get("name_traps", {}))
-BAD_NAME = re.compile(r"\b(Warrants?|Rights?|Units?|Preferred|Depositary|Notes?|Debentures?|Acquisition|SPAC|ETF|ETN|Trust|Fund|Subordinated)\b", re.I)
+BAD_NAME = re.compile(r"\b(Warrants?|Rights?|Units?|Preferred|Notes?|Debentures?|Acquisition|SPAC|ETF|ETN|Trust|Fund|Subordinated)\b", re.I)
 
 
 # ---------- universum ----------
@@ -121,7 +117,7 @@ def parse_dir(text, kind):
         else:
             sym, name, test, etf = r.get("ACT Symbol", ""), r.get("Security Name", ""), r.get("Test Issue"), r.get("ETF")
             ex = "NYSE" if r.get("Exchange") == "N" else None
-        if not ex or test == "Y" or etf == "Y" or not sym or BAD_NAME.search(name) or not re.fullmatch(r"[A-Z]{1,5}([.\-][A-Z])?", sym):
+        if not ex or test == "Y" or etf == "Y" or not sym or BAD_NAME.search(name) or "%" in name or not re.fullmatch(r"[A-Z]{1,5}([.\-][A-Z])?", sym):
             continue
         out[sym.replace(".", "-")] = {"name": re.sub(r"\s*-\s*(Common Stock|Class [A-Z] Common Stock|Ordinary Shares).*$", "", name), "ex": ex}
     return out
@@ -162,6 +158,11 @@ def download_prices(tickers):
         c = 40 * np.cumprod(1 + rets, axis=0) * rng.uniform(0.5, 6, n)
         spread = np.abs(rng.normal(0.03, 0.012, (len(idx), n)))
         v = rng.integers(200_000, 6_000_000, (len(idx), n)).astype(float)
+        for j, t in enumerate(tickers):
+            if t.startswith("D") and j % 17 == 0:
+                c[:-90, j] = np.nan
+            if t.startswith("D") and j % 23 == 0:
+                c[:, j] *= 2.5 / c[-1, j]
         out = {"Close": pd.DataFrame(c, idx, tickers), "High": pd.DataFrame(c * (1 + spread), idx, tickers),
                "Low": pd.DataFrame(c * (1 - spread), idx, tickers), "Volume": pd.DataFrame(v, idx, tickers)}
         return out
@@ -191,6 +192,20 @@ def download_prices(tickers):
     if not parts["Close"]:
         sys.exit("DATAFEL: inga kurser kunde hamtas fran Yahoo")
     return {k: pd.concat(v, axis=1) for k, v in parts.items()}
+
+
+def month_pos(idx, n):
+    """Radnummer for stangningen n kalendermanader fore sista dagen (som i TradingView)."""
+    return idx.searchsorted(idx[-1] - pd.DateOffset(months=n), side="right") - 1
+
+
+def etf_perf(series, back=0):
+    s = series.dropna()
+    if back:
+        s = s.iloc[:-back]
+    if len(s) < 130:
+        return None
+    return {k: float((s.iloc[-1] / s.iloc[month_pos(s.index, n)] - 1) * 100) for k, n in MONTHS.items()}
 
 
 def grp_score(per):
@@ -229,7 +244,7 @@ def get_meta(cands, price, today):
     done = 0
     t0 = time.time()
     with ThreadPoolExecutor(5) as ex:
-        for t, d in ex.map(one, need[:1800]):
+        for t, d in ex.map(one, need[:3000]):
             if d:
                 meta[t] = d
                 done += 1
@@ -277,7 +292,7 @@ def needs_refresh(c, today):
     if not c:
         return True
     age = (today - dt.date.fromisoformat(c["asof"])).days
-    if c.get("status") == "ok" and c.get("v") != 2:
+    if c.get("status") == "ok" and c.get("v") != 3:
         return True
     if c.get("status") != "ok":
         return age >= 30
@@ -317,7 +332,7 @@ def get_fundamentals(tickers, today_d):
                 qs[4].update({"eg": 80.0, "l": 1, "t": 0})
             if rng.random() < 0.15:
                 qs[3].update({"eg": -45.0, "l": 0, "t": 0})
-            cache[t] = {"status": "ok", "v": 2, "years": ys, "q": qs, "roe": round(float(rng.normal(16, 12)), 1) if rng.random() > 0.1 else None,
+            cache[t] = {"status": "ok", "v": 3, "roe_info": {"y": 2025, "ni": 12e6, "eq": 80e6}, "years": ys, "q": qs, "roe": round(float(rng.normal(16, 12)), 1) if rng.random() > 0.1 else None,
                         "dil": round(float(rng.normal(3, 8)), 1), "est_next": est, "latest_end": qs[0]["end"], "asof": today_d.isoformat()}
         return cache, 0, ""
     if not SEC_UA or "@" not in SEC_UA:
@@ -362,8 +377,8 @@ def scan_pass(s, th):
     return any(s["b"][i] and s["p"][i] is not None and s["p"][i] >= th[k] for i, k in enumerate(KEYS))
 
 
-def eligible(s, mode, th, qmin, spy3):
-    if not s["ok"] or len(s["q"]) < 3 or not scan_pass(s, th) or s["rs"] < RS_MIN:
+def eligible(s, mode, th, qmin, spy3, bubble=False):
+    if (s["grp"] if bubble else not s["grp"]) or len(s["q"]) < 3 or not scan_pass(s, th) or s["rs"] < RS_MIN:
         return False
     if not all(approved(q, qmin) for q in s["q"][:3]):
         return False
@@ -375,7 +390,7 @@ def eligible(s, mode, th, qmin, spy3):
 def why_not(s, mode, th, qmin, spy3):
     if s is None or not scan_pass(s, th):
         return "klarar inte prisgränserna längre"
-    if not s["ok"]:
+    if not s["grp"]:
         return "gruppen är inte längre topp 5"
     if s["rs"] < RS_MIN:
         return f"RS under {RS_MIN}"
@@ -409,7 +424,7 @@ def main():
     C, H, L, V = (px[k].sort_index() for k in ("Close", "High", "Low", "Volume"))
     if len(C) < 260:
         sys.exit("DATAFEL: för kort kurshistorik i nedladdningen")
-    fresh = [t for t in C.columns if C[t].iloc[-5:].notna().any() and C[t].notna().sum() >= 130]
+    fresh = [t for t in C.columns if C[t].iloc[-5:].notna().any() and C[t].notna().sum() >= 22]
     C = C.ffill()
     cols = [t for t in tickers if t in fresh]
     if not DEMO and (len(cols) < 0.6 * len(tickers) or "SPY" not in fresh or "QQQ" not in fresh):
@@ -418,28 +433,43 @@ def main():
     nodata_px = [t for t in tickers if t not in cols]
 
     # ----- ETF-ranking: sektorer och branscher -----
-    def etf_per(e):
-        s = C[e].dropna()
-        return {k: float((s.iloc[-1] / s.iloc[-1 - n] - 1) * 100) for k, n in PERIOD.items()} if len(s) > 127 else None
-    eper = {e: etf_per(e) for e in etfs if e in C.columns}
-    def rank_of(d):
-        sc = {e: grp_score(eper[e]) for e in d if e in eper and eper[e]}
-        order = sorted(sc, key=lambda e: -sc[e])
-        return {e: i + 1 for i, e in enumerate(order)}
-    sec_rank, ind_rank = rank_of(SECTORS), rank_of(RADAR)
-    spy3 = eper["SPY"]["3M"] if eper.get("SPY") else None
+    def ranks(d, back):
+        per = {e: etf_perf(C[e], back) for e in d if e in C.columns}
+        sc = {e: grp_score(p) for e, p in per.items() if p}
+        return {e: i + 1 for i, e in enumerate(sorted(sc, key=lambda e: -sc[e]))}
+    sec_rank, ind_rank = ranks(SECTORS, 0), ranks(RADAR, 0)
+    table, rising = {}, set()
+    for key, d, now_r in (("sectors", SECTORS, sec_rank), ("industries", RADAR, ind_rank)):
+        w, m = ranks(d, 5), ranks(d, 21)
+        table[key] = []
+        for e, r in sorted(now_r.items(), key=lambda x: x[1]):
+            up = TOP_GROUPS < r <= RISE_MAX and e in m and m[e] - r >= RISE_STEP
+            if up:
+                rising.add(e)
+            table[key].append({"label": d[e], "etf": e, "rank": r, "w": w.get(e), "m": m.get(e), "up": up})
+    spy = etf_perf(C["SPY"]) if "SPY" in C.columns else None
+    spy3 = spy["3M"] if spy else None
 
     # ----- matt for hela universumet -----
     A = C[cols].values
     Hh, Ll, Vv = H[cols].reindex(C.index).values, L[cols].reindex(C.index).values, V[cols].reindex(C.index).values
     last = A[-1]
     with np.errstate(all="ignore"):
-        perf = {k: (last / A[-1 - n] - 1) * 100 for k, n in PERIOD.items()}
-        dvol = np.nanmean(A[-5:] * Vv[-5:], axis=0)
+        perf = {k: (last / A[month_pos(C.index, n)] - 1) * 100 for k, n in MONTHS.items()}
+        dvol = np.nansum(A[-5:] * Vv[-5:], axis=0)  # hela veckan, som TradingView
         vol10 = np.nanmean(Vv[-10:], axis=0)
         adr = (np.nanmean(Hh[-20:] / Ll[-20:], axis=0) - 1) * 100
-        qret = [A[-1] / A[-64], A[-64] / A[-127], A[-127] / A[-190], A[-190] / A[-253]]
-        rs_raw = 0.4 * qret[0] + 0.2 * (qret[1] + qret[2] + qret[3])
+    hist_n = (~np.isnan(A)).sum(axis=0)
+    first = A[np.argmax(~np.isnan(A), axis=0), np.arange(A.shape[1])]
+    num, den = np.zeros(A.shape[1]), np.zeros(A.shape[1])
+    with np.errstate(all="ignore"):
+        for k, wq in enumerate((0.4, 0.2, 0.2, 0.2)):
+            end, start = A[-1 - 63 * k], A[-1 - 63 * (k + 1)] if len(A) > 63 * (k + 1) else np.full(A.shape[1], np.nan)
+            start = np.where(np.isnan(start), first, start)  # ny aktie: rakna fran forsta kursen
+            have = hist_n > 63 * k + 1
+            num += np.where(have, wq * np.nan_to_num(end / start), 0)
+            den += np.where(have, wq, 0)
+        rs_raw = np.where(den > 0, num / np.where(den > 0, den, 1), np.nan)
     ok_rs = ~np.isnan(rs_raw)
     order = np.argsort(np.where(ok_rs, rs_raw, -9e9))
     rs = np.full(len(cols), np.nan)
@@ -455,15 +485,15 @@ def main():
     for i, t in enumerate(cols):
         row = {"px": float(last[i]), "p": [None if np.isnan(perf[k][i]) else round(float(perf[k][i]), 1) for k in KEYS],
                "adr": None if np.isnan(adr[i]) else round(float(adr[i]), 1), "dv": None if np.isnan(dvol[i]) else float(dvol[i]),
-               "v10": None if np.isnan(vol10[i]) else float(vol10[i]), "rs": None if np.isnan(rs[i]) else int(rs[i])}
+               "v10": None if np.isnan(vol10[i]) else float(vol10[i]), "rs": None if np.isnan(rs[i]) else int(rs[i]), "new": bool(hist_n[i] < 252)}
         U[t] = row
-        if row["px"] < MIN_PRICE or row["adr"] is None or row["dv"] is None:
+        if row["adr"] is None or row["dv"] is None:
             continue
         if not (SCANS["1M"]["adr"][0] <= row["adr"] <= SCANS["1M"]["adr"][1]):
             continue
         for j, k in enumerate(KEYS):
             sc = SCANS[k]
-            if row["p"][j] is None or row["p"][j] < bear[k] or row["dv"] < sc["dvol"]:
+            if row["p"][j] is None or row["p"][j] < bear[k] or row["dv"] < sc["dvol"] or row["px"] < sc["px"]:
                 continue
             if sc["vol10"] and (row["v10"] or 0) < sc["vol10"]:
                 continue
@@ -490,7 +520,7 @@ def main():
         for k in KEYS:
             sc = SCANS[k]
             lo, hi = sc["mcap"]
-            ok = r["px"] >= MIN_PRICE and r["dv"] >= sc["dvol"] and sc["adr"][0] <= r["adr"] <= sc["adr"][1] and mc >= lo and (hi is None or mc <= hi)
+            ok = r["px"] >= sc["px"] and r["dv"] >= sc["dvol"] and sc["adr"][0] <= r["adr"] <= sc["adr"][1] and mc >= lo and (hi is None or mc <= hi)
             if sc["vol10"]:
                 ok = ok and (r["v10"] or 0) >= sc["vol10"]
             b.append(1 if ok else 0)
@@ -530,9 +560,12 @@ def main():
         else:
             U[t]["gl"], U[t]["gr"] = (sec or "?"), None
         U[t]["ok"], U[t]["routes"], U[t]["th"] = bool(routes), routes, theme_of.get(t, "")
+        U[t]["rise"] = [] if routes else [d[e] for e, d in ((se, SECTORS), (ie, RADAR)) if e in rising]
+        own = [n for n, ts in CFG["themes"].items() if t in ts]
+        U[t]["tag"], U[t]["own"] = (", ".join(own[:2]) if own else (ind or "")), bool(own)
 
     # ----- fundamentaldata (EDGAR) bara for pool-aktier i ledande grupper -----
-    need_f = [t for t in pool if U[t]["ok"]]
+    need_f = [t for t in pool if U[t]["ok"] or U[t]["rise"]]
     fcache, pending, f_warn = get_fundamentals(need_f, today_d)
 
     # ----- bygg aktieposter -----
@@ -540,7 +573,7 @@ def main():
     stocks, nodata_f = [], []
     for t in pool:
         r = U[t]
-        if not r["ok"]:
+        if not (r["ok"] or r["rise"]):
             continue
         f = fcache.get(t)
         if not f or f.get("status") != "ok":
@@ -556,7 +589,7 @@ def main():
         fund_s = sum(fund) / len(fund)
         rsv = r["rs"]
         if rsv is None:
-            nodata_f.append({"t": t, "why": "för kort kurshistorik för RS (mindre än 12 månader)"})
+            nodata_f.append({"t": t, "why": "för kort kurshistorik för RS"})
             continue
         # S: upp/ned-volym 20 dagar
         i = colidx[t]
@@ -574,11 +607,11 @@ def main():
         stocks.append({"t": t, "n": meta.get(t, {}).get("name") or uni.get(t, {}).get("name", ""), "ex": uni.get(t, {}).get("ex", ""),
                        "gl": r["gl"], "gr": r["gr"], "th": r["th"], "routes": r["routes"], "mc": r["mc"], "px": round(r["px"], 2),
                        "p": r["p"], "b": r["b"], "adr": r["adr"], "dv": round(r["dv"] / 1e6, 2), "v10": round((r["v10"] or 0) / 1e6, 2), "rs": rsv, "ud": ud, "dil": dil, "S": s_flag, "roe": f.get("roe"), "inst": inst,
-                       "q": qs, "years": years, "fund": round(fund_s, 1), "sc": round(0.5 * rsv + 0.5 * fund_s, 1), "ok": True,
+                       "q": qs, "years": years, "grp": r["ok"], "rise": r["rise"], "tag": r["tag"], "own": r["own"], "new": r["new"], "roei": f.get("roe_info"), "fund": round(fund_s, 1), "sc": round(0.5 * rsv + 0.5 * fund_s, 1),
                        "trap": TRAPS.get(t, ""), "est": f.get("est_next")})
 
     # ----- rapportdatum (Yahoo-kalender, annars uppskattning) för de som kan hamna på listorna -----
-    cand_nr = [s for s in stocks if eligible(s, "BEAR", MODES["BEAR"], QMIN, spy3) or eligible(s, "BULL", MODES["BULL"], QMIN, spy3)]
+    cand_nr = [s for s in stocks if any(eligible(s, m, MODES[m], QMIN, spy3, b) for m in MODE_NAMES for b in (False, True))]
     cal = {}
     if not DEMO and cand_nr:
         import yfinance as yf
@@ -641,8 +674,6 @@ def main():
 
     suggest = (groups or {}).get("suggest", 1)
     suggest = min(suggest, len(MODE_NAMES) - 1)
-    for s in stocks:
-        s["ok"] = True
     # kompakt universum for "Kolla ticker" (utan pool-aktierna, de finns i stocks)
     in_stocks = set(bymap)
     Uc = {t: [round(r["px"], 2), r["p"], r["adr"], None if r["dv"] is None else round(r["dv"] / 1e6, 2),
@@ -650,7 +681,7 @@ def main():
           for t, r in U.items() if t not in in_stocks}
     data = {"date": now.strftime("%Y-%m-%d %H:%M"), "prelim": prelim, "mode_names": MODE_NAMES, "modes": MODES, "qmin": QMIN, "rsmin": RS_MIN,
             "suggest": suggest, "m_text": (groups or {}).get("m_text", ""), "spy3": spy3, "stocks": stocks, "news": news,
-            "nodata": nodata_f, "nodata_px": nodata_px[:300], "n_universe": len(tickers), "n_cols": len(cols), "n_pool": len(pool),
+            "nodata": nodata_f, "table": table, "rise_max": RISE_MAX, "rise_step": RISE_STEP, "nodata_px": nodata_px[:300], "n_universe": len(tickers), "n_cols": len(cols), "n_pool": len(pool),
             "U": Uc, "pending": pending, "warn": f_warn, "meta_missing": meta_missing, "have_groups": bool(groups),
             "groups": {"sectors": [{"etf": e, "label": SECTORS[e], "rank": r} for e, r in sorted(sec_rank.items(), key=lambda x: x[1])],
                        "industries": [{"etf": e, "label": RADAR[e], "rank": r} for e, r in sorted(ind_rank.items(), key=lambda x: x[1])],
@@ -683,7 +714,7 @@ CSS2 = r"""
 .tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}.tri .card{padding:10px 12px}.tri h3{margin:0 0 6px;font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}summary{cursor:pointer;font-weight:600}
 .ck input{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:6px 8px;font-size:14px;width:120px;text-transform:uppercase}
-.ck ul{margin:8px 0 0;padding-left:18px}.ck li{margin:3px 0}.qc.lg{color:var(--g)}.qr.yr{margin-top:4px;border-top:1px solid var(--line);padding-top:3px}.okl{color:var(--g)}.nol{color:var(--y)}
+.ck ul{margin:8px 0 0;padding-left:18px}.ck li{margin:3px 0}.qc.lg{color:var(--g)}.qr.yr{margin-top:4px;border-top:1px solid var(--line);padding-top:3px}.th.yf{background:#1a1a1a;color:var(--mut)}tr.rise td{background:rgba(46,204,140,.09)}.okl{color:var(--g)}.nol{color:var(--y)}
 @media(max-width:760px){.pager{position:static}}
 @media(max-width:900px){.sr{grid-template-columns:28px 1fr}.sr .qq,.sr .bxs{grid-column:1 / -1}}
 """
@@ -693,7 +724,7 @@ TEMPLATE = r"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta 
 <nav class="tabs"><a href="index.html">Marknad &amp; teman</a><a class="on" href="canslim.html">CANSLIM</a></nav>
 <header><div class="sm">CANSLIM-SCREENER · VERSION 4</div><h1>De starkaste aktierna just nu</h1><div class="sm" id="meta"></div><div id="pre"></div></header>
 <div class="pager" id="pager"></div>
-<div id="warn"></div><section id="top5"></section><section id="top20"></section><section id="news"></section><section id="check"></section><section id="foot"></section>
+<div id="warn"></div><section id="top5"></section><section id="top20"></section><section id="rise"></section><section id="news"></section><section id="check"></section><section id="foot"></section>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent);
@@ -711,7 +742,7 @@ const tvl=t=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(t);
 const tk=t=>'<a class="tk" href="'+tvl(t)+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
 function approved(q){return !!(!q.l&&(q.t||(q.eg!=null&&q.eg>=qmin))&&q.rg!=null&&q.rg>=qmin)}
 function scanPass(s,th){return KEYS.some((k,i)=>s.b[i]&&s.p[i]!=null&&s.p[i]>=th[k])}
-function eligible(s){const th=thr[MODES[mode]];if(s.q.length<3||!scanPass(s,th)||s.rs<D.rsmin)return false;
+function eligible(s,bub){const th=thr[MODES[mode]];if((bub?s.grp:!s.grp)||s.q.length<3||!scanPass(s,th)||s.rs<D.rsmin)return false;
   if(!(approved(s.q[0])&&approved(s.q[1])&&approved(s.q[2])))return false;
   if(MODES[mode]==='BEAR'&&(s.p[1]==null||D.spy3==null||s.p[1]<=D.spy3))return false;return true}
 function inRow(s){let n=0;for(const q of s.q){if(approved(q))n++;else break}return n}
@@ -733,6 +764,7 @@ function row(s,i){
   const ys=(s.years||[]).slice(0,3),yok=y=>!y.l&&(y.t||(y.eg!=null&&y.eg>=25));
   const all3=ys.length===3&&ys.every(yok),r17=s.roe!=null&&s.roe>=17;
   const a=(!ys.length&&s.roe==null)?box('A','x','Hittar ej'):box('A',all3&&r17?'g':(s.roe!=null&&s.roe<0?'':((ys.length&&yok(ys[0]))||r17?'y':'')),s.roe==null?'ROE ?':'ROE '+pct(s.roe).replace('+',''));
+  const at=s.roei?'<span style="display:contents" title="Helår '+s.roei.y+': vinst '+f1((s.roei.ni/1e6).toFixed(1))+' mn USD, eget kapital '+f1((s.roei.eq/1e6).toFixed(1))+' mn USD">'+a+'</span>':a;
   const yr=ys.slice().reverse();while(yr.length<5)yr.unshift(null);
   const yh=yr.map(y=>{if(!y)return '<div class="qc e"></div>';const c=y.l?(y.eg>0?'lg':''):(yok(y)?'g':(y.eg>=20?'y':''));return '<div class="qc '+c+'" title="Helår '+y.y+'">'+pct(y.eg)+'</div>'}).join('');
   const sv=(s.ud==null?'?':'×'+f1(s.ud))+(s.dil!=null&&s.dil>10?' utsp.':'');
@@ -740,12 +772,12 @@ function row(s,i){
   const iv=s.inst==null?box('I','x','Hittar ej'):box('I',s.inst>=25?'g':(s.inst>=10?'y':''),Math.round(s.inst)+'%');
   const n=inRow(s);
   const pill=(s.nr&&s.nr.td<=10)?'<span class="rp">rapport om '+(s.nr.est?'ca ':'')+s.nr.td+' börsdagar</span>':'';
-  return '<div class="sr"><div class="no">'+(i+1)+'</div><div>'+tk(s.t)+pill+'<div class="sm">'+esc(s.n)+'</div><div class="l2">'+esc(s.gl)+(s.gr?' #'+s.gr:'')+' · '+mcap(s.mc)+'</div>'+(s.th?'<span class="th">'+esc(s.th)+'</span>':'')+(s.trap?'<div class="trap">⚠ '+esc(s.trap)+'</div>':'')+'</div>'+
+  return '<div class="sr"><div class="no">'+(i+1)+'</div><div>'+tk(s.t)+(s['new']?'<span class="nw">ny</span>':'')+pill+'<div class="sm">'+esc(s.n)+'</div><div class="l2">'+esc(s.gl)+(s.gr?' #'+s.gr:'')+' · '+mcap(s.mc)+'</div>'+(s.tag?'<span class="th'+(s.own?'':' yf')+'">'+esc(s.tag)+'</span>':'')+(s.trap?'<div class="trap">⚠ '+esc(s.trap)+'</div>':'')+'</div>'+
    '<div class="qq"><div class="qr"><span class="lb">EPS</span>'+e+'</div><div class="qr"><span class="lb">Sales</span>'+r+'</div><div class="qr yr"><span class="lb">År</span>'+yh+'</div><div class="ir">'+n+' i rad godkända av senaste '+s.q.length+' · poäng '+s.sc+'</div></div>'+
-   '<div class="bxs">'+box('C',cc,cv)+a+box('N','x','Ej mätt')+box('S',s.S,sv)+box('L',l,'RS '+s.rs)+iv+'</div></div>'}
+   '<div class="bxs">'+box('C',cc,cv)+at+box('N','x','Ej mätt')+box('S',s.S,sv)+box('L',l,'RS '+s.rs)+iv+'</div></div>'}
 function renderTop(){
   const th=thr[MODES[mode]];
-  const el=D.stocks.filter(eligible).sort((a,b)=>b.sc-a.sc);
+  const el=D.stocks.filter(s=>eligible(s,false)).sort((a,b)=>b.sc-a.sc);
   window._el=el;
   const head='<div class="sm" style="margin-bottom:6px">Kvartal: äldst till vänster, senaste till höger. Grönt = minst '+qmin+' %, gult = 20 % till '+qmin+' %.</div>';
   let h='<h2>Topp 5 · '+MODES[mode]+'</h2>'+head;
@@ -754,8 +786,20 @@ function renderTop(){
   $('#top5').innerHTML=h;
   h='';
   if(el.length>5){h='<h2>Topp 20 (plats 6–'+Math.min(el.length,20)+')</h2>';el.slice(5,20).forEach((s,i)=>{h+=row(s,i+5)})}
+  renderRise();
   if(el.length)h+='<div class="fn2">'+el.length+' aktier klarar alla filter i '+MODES[mode]+'. Sorterade på poäng = 50 % RS + 50 % tillväxt (de tre senaste kvartalen, EPS och sales, högst 100 % per kvartal).</div>';
   $('#top20').innerHTML=h}
+function arrowTxt(r){const d=r.m==null?0:r.m-r.rank;return d>0?'<span class="up">▲'+d+'</span>':(d<0?'<span class="dn">▼'+(-d)+'</span>':'<span class="sm">–</span>')}
+function gtable(title,rows){return '<div class="card"><table style="min-width:0"><tr><th class="l">'+title+'</th><th>Idag</th><th>1 v sedan</th><th>1 mån sedan</th><th></th></tr>'+rows.map(r=>'<tr'+(r.up?' class="rise"':'')+'><td class="l">'+esc(r.label)+' <span class="sm">'+r.etf+'</span></td><td>'+r.rank+'</td><td>'+(r.w==null?'?':r.w)+'</td><td>'+(r.m==null?'?':r.m)+'</td><td>'+arrowTxt(r)+(r.up?' <b class="pos">på väg upp</b>':'')+'</td></tr>').join('')+'</table></div>'}
+function renderRise(){
+  const all=D.table.sectors.concat(D.table.industries),up=all.filter(r=>r.up);
+  let h='<h2>Grupper på väg upp</h2><div class="sm" style="margin-bottom:6px">Plats 6–'+D.rise_max+' som har klättrat minst '+D.rise_step+' platser på en månad.</div>';
+  h+='<div class="card">'+(up.length?up.map(r=>'<span class="tag">'+esc(r.label)+' · plats '+r.rank+' (var '+r.m+')</span>').join(''):'<span class="sm">Ingen grupp uppfyller det just nu.</span>')+'</div>';
+  h+='<details><summary>Alla sektorer och branscher</summary><div class="two" style="margin-top:8px">'+gtable('Sektor',D.table.sectors)+gtable('Bransch',D.table.industries)+'</div></details>';
+  const bub=D.stocks.filter(s=>eligible(s,true)).sort((a,b)=>b.sc-a.sc).slice(0,10);
+  h+='<h2>Bubblare · klarar allt utom gruppen · '+MODES[mode]+'</h2>';
+  h+=bub.length?bub.map((s,i)=>row(s,i)).join(''):'<div class="card empty">Inga bubblare just nu.</div>';
+  $('#rise').innerHTML=h}
 function renderPager(){
   const m=MODES[mode],th=thr[m];
   const sug=mode===D.suggest?'<div class="sug">Föreslaget av marknadsläget</div>':'<div><a href="#" class="sm" onclick="setMode('+D.suggest+');return false">Gå till föreslaget: '+MODES[D.suggest]+'</a></div>';
@@ -781,8 +825,8 @@ function diag(t){
   const th=thr[MODES[mode]];const L=[];
   const s=D.stocks.find(x=>x.t===t);
   const scanTxt=(px,p,adr,dv,v10,b)=>{
-    const rows=[];const S={'1M':{dv:4,adr:[4,30],v10:1},'3M':{dv:3,adr:[4,30]},'6M':{dv:3,adr:[4,30]}};
-    KEYS.forEach((k,i)=>{const sc=S[k],why=[];if(px<4)why.push('kurs under 4 USD');if(dv==null||dv<sc.dv)why.push('omsättning 1 vecka under '+sc.dv+' mn USD');
+    const rows=[];const S={'1M':{px:0,dv:4,adr:[4,30],v10:1},'3M':{px:4,dv:3,adr:[4,30]},'6M':{px:4,dv:3,adr:[4,30]}};
+    KEYS.forEach((k,i)=>{const sc=S[k],why=[];if(px<sc.px)why.push('kurs under '+sc.px+' USD');if(dv==null||dv<sc.dv)why.push('omsättning 1 vecka under '+sc.dv+' mn USD');
       if(adr==null||adr<4||adr>30)why.push('ADR '+(adr==null?'?':f1(adr))+' % utanför 4–30');if(sc.v10&&(v10==null||v10<sc.v10))why.push('snittvolym 10 dagar under 1 mn');
       if(p[i]==null||p[i]<th[k])why.push(k+' '+(p[i]==null?'?':f1(Math.round(p[i])))+' % under '+th[k]+' %');
       if(b&&!b[i])why.push('börsvärdesgränsen');
@@ -791,7 +835,7 @@ function diag(t){
     L.push('<li>'+esc(s.n)+' · '+esc(s.gl)+' · '+mcap(s.mc)+'</li>');
     L.push(scanTxt(s.px,s.p,s.adr,s.dv,s.v10,s.b));
     L.push('<li class="'+(scanPass(s,th)?'okl':'nol')+'">Prisgränser: '+(scanPass(s,th)?'klarar minst en scan':'klarar ingen scan')+'</li>');
-    L.push('<li class="okl">Grupp: '+esc(s.routes.join(', '))+'</li>');
+    L.push('<li class="'+(s.grp?'okl':'nol')+'">Grupp: '+esc(s.grp?s.routes.join(', '):'inte topp 5, men på väg upp: '+s.rise.join(', '))+'</li>');
     L.push('<li class="'+(s.rs>=D.rsmin?'okl':'nol')+'">RS '+s.rs+' (krav minst '+D.rsmin+')</li>');
     const ap=s.q.slice(0,3).map(approved);
     L.push('<li class="'+(ap.every(x=>x)&&s.q.length>=3?'okl':'nol')+'">Tre senaste kvartalen godkända: '+ap.map(x=>x?'ja':'nej').join(' · ')+' (senaste först)</li>');
@@ -816,6 +860,7 @@ function renderStatic(){
   let w='';
   if(!D.have_groups)w+='<div class="card empty">Gruppfiltret saknar temadata (docs/groups.json hittades inte). Sektor och bransch används ändå.</div>';
   if(D.warn)w+='<div class="card empty">'+esc(D.warn)+'</div>';
+  if(D.meta_missing>0)w+='<div class="card empty">Yahoo gav inget svar för '+D.meta_missing+' bolag den här gången. De kan saknas tills nästa körning.</div>';
   if(D.pending>0)w+='<div class="card empty">'+D.pending+' bolag väntar på första hämtningen av bokslut från SEC. De kommer med de närmaste dagarna.</div>';
   $('#warn').innerHTML=w;
   $('#check').innerHTML='<details class="ck"><summary>Kolla ticker</summary><div style="margin-top:8px"><input id="cki" placeholder="t.ex. NVDA" oninput="diag(this.value)"></div><div id="ckout" class="sm" style="font-size:13px"></div></details>';
