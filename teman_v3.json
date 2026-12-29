@@ -586,5 +586,29 @@
  "XNDU": {
   "tema": "Quantum",
   "date": "2026-12-29"
+ },
+ "CRML": {
+  "tema": "Other Industrial Metals & Mining",
+  "date": "2026-12-30"
+ },
+ "LYEL": {
+  "tema": "Biotechnology",
+  "date": "2026-12-30"
+ },
+ "NAT": {
+  "tema": "Oil & Gas Midstream",
+  "date": "2026-12-30"
+ },
+ "RBRK": {
+  "tema": "Software - Infrastructure",
+  "date": "2026-12-30"
+ },
+ "SSP": {
+  "tema": "Broadcasting",
+  "date": "2026-12-30"
+ },
+ "XE": {
+  "tema": "Nuclear & Uranium",
+  "date": "2026-12-30"
  }
 }

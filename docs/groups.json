@@ -1,5 +1,5 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "suggest": 1,
  "m_text": "🟡 Svag marknad",
  "top_themes": [
@@ -7,8 +7,8 @@
    "name": "Cybersecurity",
    "members": [
     "S",
-    "TENB",
     "ZS",
+    "TENB",
     "RBRK",
     "PANW",
     "OKTA",
@@ -36,21 +36,22 @@
    ]
   },
   {
-   "name": "AI Servers",
+   "name": "Space / Defense",
    "members": [
-    "HPE",
-    "DELL",
-    "SMCI",
-    "PENG",
-    "INTC"
+    "ARXS",
+    "KRMN",
+    "ONDS",
+    "RDW"
    ]
   },
   {
-   "name": "AI / Defense hardware",
+   "name": "AI Servers",
    "members": [
-    "MTRN",
-    "AEIS",
-    "TTMI"
+    "HPE",
+    "SMCI",
+    "DELL",
+    "PENG",
+    "INTC"
    ]
   }
  ]
