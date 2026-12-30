@@ -1,5 +1,5 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "suggest": 1,
  "m_text": "🟡 Svag marknad",
  "top_themes": [
@@ -7,11 +7,11 @@
    "name": "Cybersecurity",
    "members": [
     "S",
+    "RBRK",
     "ZS",
     "TENB",
-    "RBRK",
-    "PANW",
     "OKTA",
+    "PANW",
     "FTNT",
     "CRWD"
    ]
@@ -28,20 +28,11 @@
   {
    "name": "AI Software",
    "members": [
-    "ZETA",
     "PLTR",
+    "ZETA",
     "FROG",
     "MSFT",
     "DDOG"
-   ]
-  },
-  {
-   "name": "Space / Defense",
-   "members": [
-    "ARXS",
-    "KRMN",
-    "ONDS",
-    "RDW"
    ]
   },
   {
@@ -52,6 +43,16 @@
     "DELL",
     "PENG",
     "INTC"
+   ]
+  },
+  {
+   "name": "Quantum (spekulativ)",
+   "members": [
+    "ARQQ",
+    "IONQ",
+    "INFQ",
+    "RGTI",
+    "QUBT"
    ]
   }
  ]

@@ -610,5 +610,25 @@
  "XE": {
   "tema": "Nuclear & Uranium",
   "date": "2026-12-30"
+ },
+ "ARQQ": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-31"
+ },
+ "LQDA": {
+  "tema": "Drug Manufacturers - Specialty & Generic",
+  "date": "2026-12-31"
+ },
+ "NWCL": {
+  "tema": "Nuclear & Uranium",
+  "date": "2026-12-31"
+ },
+ "OSPN": {
+  "tema": "Cybersecurity",
+  "date": "2026-12-31"
+ },
+ "PLAY": {
+  "tema": "Leisure",
+  "date": "2026-12-31"
  }
 }
