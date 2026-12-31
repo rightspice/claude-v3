@@ -630,5 +630,9 @@
  "PLAY": {
   "tema": "Leisure",
   "date": "2026-12-31"
+ },
+ "GCT": {
+  "tema": "Software - Infrastructure",
+  "date": "2027-01-01"
  }
 }

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "suggest": 1,
  "m_text": "🟡 Svag marknad",
  "top_themes": [
@@ -39,8 +39,8 @@
    "name": "AI Servers",
    "members": [
     "HPE",
-    "SMCI",
     "DELL",
+    "SMCI",
     "PENG",
     "INTC"
    ]
